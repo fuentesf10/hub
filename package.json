@@ -1,0 +1,15 @@
+{
+  "name": "technology-hub-product-evolution",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Product Evolution / Product History — local Git extraction and interpretation layer",
+  "type": "module",
+  "scripts": {
+    "product-history:scan": "node product-evolution/src/cli.js scan",
+    "product-history:import": "node product-evolution/src/cli.js import",
+    "product-history:overview": "node product-evolution/src/cli.js overview"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

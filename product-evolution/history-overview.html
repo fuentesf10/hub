@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Product History — Overview</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, "Segoe UI", sans-serif;
+      background: #0d0d0d;
+      color: #f0f0f0;
+      line-height: 1.5;
+      padding: 32px;
+    }
+    h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; margin-bottom: 8px; }
+    .sub { color: rgba(240,240,240,0.55); margin-bottom: 28px; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+    .card {
+      border: 1px solid rgba(240,240,240,0.08);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.02);
+      padding: 14px;
+    }
+    .card k { display: block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(240,240,240,0.45); margin-bottom: 6px; }
+    .card v { font-size: 22px; font-weight: 600; }
+    section { margin-bottom: 28px; }
+    section h2 { font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(240,240,240,0.5); margin-bottom: 12px; }
+    .note {
+      border-left: 3px solid #ff8000;
+      padding: 10px 12px;
+      background: rgba(255,128,0,0.06);
+      color: rgba(240,240,240,0.75);
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(240,240,240,0.06); }
+    th { color: rgba(240,240,240,0.45); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+    .bar-wrap { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 12px; }
+    .bar { flex: 1; height: 8px; background: rgba(255,255,255,0.08); border-radius: 6px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: linear-gradient(90deg, #e10600, #ff8000); }
+    .tag { display: inline-block; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14); color: rgba(240,240,240,0.65); }
+    .tag.high { border-color: rgba(0,210,190,0.35); color: #00d2be; }
+    .tag.medium { border-color: rgba(255,128,0,0.35); color: #ff8000; }
+    .tag.low { border-color: rgba(255,255,255,0.2); color: rgba(240,240,240,0.45); }
+    .err { color: #ff7d7d; padding: 20px; border: 1px solid rgba(255,125,125,0.3); border-radius: 10px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>History Overview</h1>
+  <p class="sub">Ferramenta interna de validação — Product Evolution / Product History</p>
+  <div id="app" class="err">Carregando product-history.json...</div>
+
+  <script>
+    const DATA_URL = "../data/product-evolution/product-history.json";
+
+    async function load() {
+      const app = document.getElementById("app");
+      try {
+        const res = await fetch(DATA_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status} — execute npm run product-history:scan primeiro`);
+        const data = await res.json();
+        app.className = "";
+        app.innerHTML = render(data);
+      } catch (err) {
+        app.textContent = err.message;
+      }
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function render(d) {
+      const s = d.summary || {};
+      const repo = d.repository || {};
+      const period = s.period || {};
+      const months = s.activityByMonth || [];
+      const maxCommits = Math.max(...months.map((m) => m.commits), 1);
+      const modules = (s.activityByModule || []).slice(0, 10);
+      const suggestions = d.capabilities?.suggested || [];
+
+      return `
+        <div class="note">${esc(s.engineeringActivityNote || "Engineering activity is not productivity.")}</div>
+        <div class="grid">
+          <div class="card"><k>Repository</k><v>${esc(repo.name)}</v></div>
+          <div class="card"><k>Period</k><v style="font-size:14px">${esc((period.start || "").slice(0,10))} → ${esc((period.end || "").slice(0,10))}</v></div>
+          <div class="card"><k>Commits</k><v>${esc(s.totalCommits)}</v></div>
+          <div class="card"><k>Contributors</k><v>${esc(repo.totalContributors)}</v></div>
+        </div>
+
+        <section>
+          <h2>Engineering Activity Timeline</h2>
+          ${months.map((m) => `
+            <div class="bar-wrap">
+              <span style="width:90px">${esc(m.label)}</span>
+              <div class="bar"><i style="width:${Math.round((m.commits / maxCommits) * 100)}%"></i></div>
+              <span>${m.commits} commits</span>
+            </div>`).join("")}
+        </section>
+
+        <section>
+          <h2>Top Changed Modules</h2>
+          <table>
+            <thead><tr><th>Module</th><th>Commits</th><th>Lines Changed</th></tr></thead>
+            <tbody>
+              ${modules.map((m) => `<tr><td>${esc(m.module)}</td><td>${m.commits}</td><td>${m.linesChanged}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>Suggested Capabilities (needs human validation)</h2>
+          <table>
+            <thead><tr><th>Title</th><th>Period</th><th>Evidence</th><th>Confidence</th></tr></thead>
+            <tbody>
+              ${suggestions.slice(0, 15).map((c) => `
+                <tr>
+                  <td>${esc(c.title)}</td>
+                  <td>${esc((c.period?.start || "").slice(0,10))} → ${esc((c.period?.end || "").slice(0,10))}</td>
+                  <td>${(c.evidence?.commits || []).length} commits · ${(c.evidence?.contributors || []).length} contributors</td>
+                  <td><span class="tag ${esc(c.validation?.status === "suggested" ? (c.confidenceLevel || "low") : "low")}">${esc(c.validation?.status || "suggested")}</span></td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>Source Metadata</h2>
+          <table>
+            <tbody>
+              <tr><th>Source</th><td>${esc(d.sourceMetadata?.sourceType)}</td></tr>
+              <tr><th>Extracted At</th><td>${esc(d.sourceMetadata?.extractedAt)}</td></tr>
+              <tr><th>Repository Path</th><td>${esc(d.sourceMetadata?.repositoryPath)}</td></tr>
+              <tr><th>Git HEAD</th><td>${esc(d.sourceMetadata?.gitHead)}</td></tr>
+              <tr><th>Schema</th><td>${esc(d.schemaVersion)}</td></tr>
+            </tbody>
+          </table>
+        </section>`;
+    }
+
+    load();
+  </script>
+</body>
+</html>

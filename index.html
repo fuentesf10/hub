@@ -1,0 +1,4813 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Technology Hub — Evolução de Produto</title>
+  <style>
+    /* ========================================
+       RESET
+       ======================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: Inter, "SF Pro Display", "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: var(--text, #F0F0F0);
+      background: var(--app-bg, #0D0D0D);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; }
+    img, svg { display: block; max-width: 100%; }
+    i { font-style: normal; }
+    s { text-decoration: none; display: block; }
+    :focus-visible { outline: 2px solid var(--primary, #E10600); outline-offset: 3px; }
+
+    /* ========================================
+       APP TOKENS
+       ======================================== */
+    :root {
+      --app-bg: #0A0A0A;
+      --app-ink: #F0F0F0;
+      --app-muted: #8A8A8A;
+      --app-line: rgba(240,240,240,0.08);
+      --app-surface: #141414;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --chrome-hide: 0;
+      --primary: #E10600;
+      --secondary: #0A0A0A;
+      --accent: #FF8000;
+      --background: #0D0D0D;
+      --surface: #141414;
+      --surface-alt: #1E1E1E;
+      --text: #F0F0F0;
+      --muted: #8A8A8A;
+      --success: #00D2BE;
+      --warning: #FFF200;
+      --danger: #E10600;
+    }
+
+    /* ========================================
+       APP SHELL
+       ======================================== */
+    #app { height: 100%; }
+    .view { height: 100%; }
+    .hidden { display: none !important; }
+
+    /* ========================================
+       HUB (tela inicial)
+       ======================================== */
+    .hub {
+      height: 100%;
+      overflow: auto;
+      background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(225,6,0,0.06), transparent 50%),
+        var(--app-bg);
+    }
+    .hub-inner {
+      width: min(1180px, calc(100% - 64px));
+      margin: 0 auto;
+      padding: 56px 0 80px;
+    }
+    .hub-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 32px;
+      margin-bottom: 56px;
+    }
+    .hub-brand {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+      margin-bottom: 14px;
+    }
+    .hub-title {
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 560;
+      letter-spacing: -0.038em;
+      line-height: 1.05;
+      color: var(--app-ink);
+    }
+    .hub-lede {
+      margin-top: 14px;
+      max-width: 460px;
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--app-muted);
+    }
+    .hub-meta {
+      text-align: right;
+      font-size: 13px;
+      color: var(--app-muted);
+      line-height: 1.6;
+      flex-shrink: 0;
+    }
+    .hub-help {
+      margin-top: 48px;
+      font-size: 13px;
+      color: var(--app-muted);
+    }
+    .hub-help .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid rgba(240,240,240,0.15);
+      border-radius: 4px;
+      font-size: 11px;
+      margin: 0 2px;
+    }
+    .deck-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+    .deck-card {
+      background: var(--app-surface);
+      border: 1px solid var(--app-line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .thumb {
+      width: 100%;
+      aspect-ratio: 16/9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: var(--secondary, #0A0A0A);
+    }
+    .thumb-count {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: rgba(240,240,240,0.45);
+    }
+    .deck-body { padding: 20px 20px 16px; }
+    .deck-cat {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .deck-name {
+      font-size: 20px;
+      font-weight: 560;
+      letter-spacing: -0.02em;
+      color: var(--app-ink);
+    }
+    .deck-sub {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--app-muted);
+      line-height: 1.5;
+    }
+    .deck-foot {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--app-line);
+      font-size: 12px;
+      color: var(--app-muted);
+    }
+    .deck-foot span:first-child { flex: 1; }
+    .status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      margin-right: 6px;
+    }
+    .theme-btn {
+      font-size: 11px;
+      padding: 3px 8px;
+      border: 1px solid var(--app-line);
+      border-radius: 4px;
+      color: var(--app-muted);
+    }
+    .theme-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .resume {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: rgba(225,6,0,0.06);
+      border: 1px solid rgba(225,6,0,0.2);
+      border-radius: 10px;
+      margin-bottom: 32px;
+      text-align: left;
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+    .resume b { color: var(--app-ink); }
+    .resume-action { font-size: 13px; color: var(--primary); flex-shrink: 0; margin-left: 16px; }
+
+    /* ========================================
+       THEME DRAWER
+       ======================================== */
+    .drawer-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 40;
+    }
+    .drawer {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: min(400px, 92vw);
+      background: var(--app-surface);
+      border-left: 1px solid var(--app-line);
+      z-index: 41;
+      padding: 32px 24px;
+      overflow-y: auto;
+    }
+    .drawer h3 { font-size: 22px; margin: 16px 0 8px; }
+    .drawer p { font-size: 14px; color: var(--app-muted); margin-bottom: 24px; }
+    .theme-list { display: flex; flex-direction: column; gap: 8px; }
+    .theme-opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--app-line);
+      border-radius: 8px;
+      text-align: left;
+      width: 100%;
+    }
+    .theme-opt.is-on { border-color: var(--primary); }
+    .swatch {
+      display: flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .swatch span {
+      width: 14px;
+      height: 28px;
+      border-radius: 3px;
+    }
+    .theme-opt div { flex: 1; }
+    .theme-opt b { display: block; font-size: 14px; }
+    .theme-opt span { font-size: 12px; color: var(--app-muted); }
+    .theme-opt > span:last-child { font-size: 11px; color: var(--primary); }
+
+    /* ========================================
+       HELP OVERLAY
+       ======================================== */
+    .help-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .help-box {
+      background: var(--app-surface);
+      border: 1px solid var(--app-line);
+      border-radius: 12px;
+      padding: 32px;
+      width: min(520px, 90vw);
+    }
+    .help-box h3 { font-size: 18px; margin-bottom: 20px; }
+    .help-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--app-line);
+      font-size: 13px;
+    }
+    .help-row span:first-child { color: var(--app-muted); font-family: monospace; }
+    .help-close {
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--app-muted);
+      text-align: center;
+      width: 100%;
+    }
+
+    /* ========================================
+       STAGE — escalonamento 16:9
+       ======================================== */
+    .stage-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      transform-origin: center center;
+    }
+    .stage {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      overflow: hidden;
+      background: var(--background, #0D0D0D);
+    }
+
+    /* ========================================
+       CHROME: contador, ferramentas, navegação
+       ======================================== */
+    .counter {
+      position: absolute;
+      bottom: 24px;
+      left: 32px;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      color: rgba(240,240,240,0.3);
+      pointer-events: none;
+      opacity: calc(1 - var(--chrome-hide));
+      transition: opacity 0.4s;
+      z-index: 20;
+    }
+    .tools {
+      position: absolute;
+      bottom: 18px;
+      right: 20px;
+      display: flex;
+      gap: 6px;
+      z-index: 20;
+      opacity: calc(1 - var(--chrome-hide));
+      transition: opacity 0.4s;
+    }
+    .tool-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: rgba(20,20,20,0.72);
+      border: 1px solid rgba(240,240,240,0.1);
+      color: rgba(240,240,240,0.5);
+    }
+    .tool-btn svg { width: 18px; height: 18px; }
+    .tool-btn:hover { color: var(--text); border-color: rgba(240,240,240,0.3); }
+    .nav-hit {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 48px;
+      z-index: 10;
+      opacity: 0;
+    }
+    .nav-hit.is-left { left: 0; cursor: w-resize; }
+    .nav-hit.is-right { right: 0; cursor: e-resize; }
+
+    /* ========================================
+       OVERVIEW
+       ======================================== */
+    .overview-grid {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+      padding: 32px;
+      overflow-y: auto;
+      z-index: 30;
+    }
+    .ov-item {
+      aspect-ratio: 16/9;
+      background: var(--surface, #141414);
+      border: 2px solid transparent;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--muted);
+      overflow: hidden;
+      position: relative;
+    }
+    .ov-item.is-on { border-color: var(--primary); }
+    .ov-num {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-size: 10px;
+      color: rgba(240,240,240,0.3);
+    }
+    .ov-label {
+      font-size: 13px;
+      text-align: center;
+      padding: 8px;
+      color: rgba(240,240,240,0.6);
+    }
+
+    /* ========================================
+       NOTES PANEL
+       ======================================== */
+    .notes-panel {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      min-height: 160px;
+      max-height: 40%;
+      background: rgba(10,10,10,0.92);
+      border-top: 1px solid rgba(240,240,240,0.1);
+      padding: 20px 32px;
+      z-index: 25;
+      overflow-y: auto;
+    }
+
+    /* ========================================
+       EDITOR PANEL
+       ======================================== */
+    .editor-panel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 460px;
+      bottom: 0;
+      z-index: 35;
+      background: rgba(8,8,8,0.98);
+      border-left: 1px solid rgba(240,240,240,0.12);
+      overflow-y: auto;
+      padding: 18px 16px 120px;
+    }
+    .editor-title {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+    .editor-group {
+      border: 1px solid rgba(240,240,240,0.08);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: rgba(255,255,255,0.02);
+    }
+    .editor-group h4 {
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .editor-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+    .editor-area {
+      width: 100%;
+      min-height: 180px;
+      resize: vertical;
+      border-radius: 6px;
+      border: 1px solid rgba(240,240,240,0.12);
+      background: #0D0D0D;
+      color: #EDEDED;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 10px;
+      white-space: pre;
+    }
+    .editor-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .editor-btn {
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(240,240,240,0.12);
+      font-size: 11px;
+      color: var(--text);
+      background: rgba(255,255,255,0.03);
+    }
+    .editor-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .notes-label {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .notes-text {
+      font-size: 15px;
+      line-height: 1.6;
+      color: rgba(240,240,240,0.7);
+      white-space: pre-wrap;
+    }
+
+    /* ========================================
+       SLIDE — BASE
+       ======================================== */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 72px 88px;
+      background: var(--background, #0D0D0D);
+      outline: none;
+    }
+    .slide-kicker {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 28px;
+    }
+
+    /* ========================================
+       COMPONENT: raceStart
+       ======================================== */
+    .type-raceStart {
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(800px 600px at 50% 40%, rgba(225,6,0,0.08), transparent 60%),
+        var(--background);
+    }
+    .rs-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0;
+    }
+    .rs-q {
+      font-size: 88px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.0;
+      color: var(--text);
+      max-width: 1200px;
+    }
+    .rs-q em {
+      font-style: normal;
+      color: var(--primary);
+    }
+    .rs-sub {
+      margin-top: 40px;
+      font-size: 22px;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      max-width: 700px;
+      line-height: 1.5;
+    }
+    .rs-grid {
+      display: flex;
+      gap: 12px;
+      margin-top: 64px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .rs-chip {
+      padding: 10px 20px;
+      border: 1px solid rgba(240,240,240,0.1);
+      border-radius: 32px;
+      font-size: 15px;
+      color: var(--muted);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.4s var(--ease), transform 0.4s var(--ease), border-color 0.3s;
+    }
+    .rs-chip.is-on {
+      opacity: 1;
+      transform: none;
+    }
+    .rs-chip.is-highlight {
+      border-color: var(--primary);
+      color: var(--text);
+      background: rgba(225,6,0,0.06);
+    }
+    .rs-answer {
+      margin-top: 56px;
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+    }
+    .rs-answer.is-on { opacity: 1; transform: none; }
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+    }
+    [data-reveal].is-on { opacity: 1; transform: none; }
+
+    /* ========================================
+       COMPONENT: fragmentation
+       ======================================== */
+    .type-fragmentation {
+      justify-content: flex-start;
+    }
+    .frag-title {
+      font-size: 48px;
+      font-weight: 560;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      max-width: 700px;
+      line-height: 1.1;
+      margin-bottom: 56px;
+    }
+    .frag-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 14px;
+      flex: 1;
+      align-content: start;
+    }
+    .frag-item {
+      padding: 20px 16px;
+      border: 1px solid rgba(240,240,240,0.08);
+      border-radius: 8px;
+      background: var(--surface);
+      opacity: 0;
+      transform: scale(0.88) translateY(12px);
+      transition: opacity 0.4s var(--ease), transform 0.4s var(--ease), border-color 0.3s;
+    }
+    .frag-item.is-on {
+      opacity: 1;
+      transform: none;
+    }
+    .frag-item.is-dim {
+      opacity: 0.2;
+    }
+    .frag-item.is-scattered {
+      border-color: rgba(225,6,0,0.15);
+      background: rgba(225,6,0,0.04);
+    }
+    .frag-icon {
+      font-size: 24px;
+      margin-bottom: 10px;
+      line-height: 1;
+    }
+    .frag-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .frag-where {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .frag-message {
+      position: absolute;
+      bottom: 72px;
+      left: 88px;
+      right: 88px;
+      padding: 28px 36px;
+      background: rgba(20,20,20,0.9);
+      border: 1px solid rgba(225,6,0,0.25);
+      border-radius: 10px;
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+    }
+    .frag-message.is-on { opacity: 1; transform: none; }
+    .frag-message em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    /* ========================================
+       COMPONENT: raceMap (reutilizado do ppt)
+       ======================================== */
+    .type-raceMap {
+      justify-content: flex-start;
+    }
+    .rmap-ask {
+      font-size: 52px;
+      font-weight: 560;
+      letter-spacing: -0.035em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .rmap-reveal {
+      font-size: 28px;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 48px;
+      line-height: 1.4;
+      opacity: 0;
+      transition: opacity 0.5s var(--ease);
+    }
+    .rmap-reveal.is-on { opacity: 1; }
+    .rmap-title {
+      font-size: 38px;
+      font-weight: 560;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 48px;
+    }
+    .rmap-legend {
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+    .rmap-groups {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      flex: 1;
+    }
+    .rmap-group {
+      padding: 24px;
+      border: 1px solid rgba(240,240,240,0.08);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .rmap-gnum {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .rmap-glabel {
+      font-size: 15px;
+      font-weight: 560;
+      color: var(--text);
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(240,240,240,0.06);
+    }
+    .rmap-pair {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .rmap-pair b {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .rmap-pair span {
+      font-size: 10px;
+      color: rgba(240,240,240,0.25);
+    }
+    .rmap-pair em {
+      font-size: 13px;
+      font-style: normal;
+      color: var(--text);
+      text-align: right;
+    }
+
+    /* ========================================
+       COMPONENT: visibilityProblem
+       ======================================== */
+    .type-visibilityProblem {
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .vp-title {
+      font-size: 52px;
+      font-weight: 560;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      max-width: 760px;
+      margin-bottom: 64px;
+    }
+    .vp-quote {
+      font-size: 32px;
+      font-style: italic;
+      color: var(--muted);
+      max-width: 900px;
+      line-height: 1.4;
+      border-left: 3px solid var(--primary);
+      padding-left: 28px;
+      margin-bottom: 64px;
+    }
+    .vp-flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 48px;
+    }
+    .vp-node {
+      padding: 16px 24px;
+      border: 1px solid rgba(240,240,240,0.1);
+      border-radius: 6px;
+      background: var(--surface);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: border-color 0.3s, color 0.3s, background 0.3s;
+    }
+    .vp-node.is-active {
+      border-color: var(--primary);
+      color: var(--text);
+      background: rgba(225,6,0,0.06);
+    }
+    .vp-arrow {
+      font-size: 20px;
+      color: rgba(240,240,240,0.2);
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+    .vp-new-flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+    }
+    .vp-new-flow.is-on { opacity: 1; transform: none; }
+    .vp-new-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--success);
+      margin-bottom: 16px;
+    }
+    .vp-node.is-new {
+      border-color: var(--success);
+      color: var(--success);
+      background: rgba(0,210,190,0.06);
+    }
+    .vp-node.is-hub {
+      border-color: var(--primary);
+      color: var(--text);
+      background: rgba(225,6,0,0.08);
+      font-weight: 600;
+    }
+
+    /* ========================================
+       COMPONENT: pitWall
+       ======================================== */
+    .type-pitWall {
+      justify-content: center;
+      background:
+        radial-gradient(900px 700px at 70% 30%, rgba(225,6,0,0.05), transparent 60%),
+        var(--background);
+    }
+    .pw-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 20px;
+    }
+    .pw-title {
+      font-size: 68px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.0;
+      max-width: 1100px;
+      margin-bottom: 40px;
+    }
+    .pw-body {
+      font-size: 24px;
+      color: var(--muted);
+      max-width: 800px;
+      line-height: 1.5;
+      margin-bottom: 64px;
+    }
+    .pw-panels {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .pw-panel {
+      padding: 20px;
+      border: 1px solid rgba(240,240,240,0.08);
+      border-radius: 6px;
+      background: rgba(240,240,240,0.03);
+    }
+    .pw-panel-icon {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    .pw-panel-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+    .pw-panel-f1 {
+      font-size: 11px;
+      color: rgba(240,240,240,0.2);
+      margin-top: 4px;
+    }
+
+    /* ========================================
+       COMPONENT: commandCenter
+       ======================================== */
+    .type-commandCenter {
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(1000px 800px at 50% 50%, rgba(225,6,0,0.07), transparent 65%),
+        var(--background);
+    }
+    .cc-inner {
+      text-align: center;
+      max-width: 1200px;
+    }
+    .cc-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border: 1px solid rgba(225,6,0,0.3);
+      border-radius: 32px;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 36px;
+    }
+    .cc-title {
+      font-size: 96px;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 0.9;
+      margin-bottom: 48px;
+    }
+    .cc-tagline {
+      font-size: 28px;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+      line-height: 1.5;
+      max-width: 900px;
+      margin: 0 auto 64px;
+    }
+    .cc-pillars {
+      display: flex;
+      gap: 2px;
+      justify-content: center;
+    }
+    .cc-pillar {
+      padding: 14px 28px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      border-top: 2px solid rgba(240,240,240,0.08);
+      transition: color 0.3s, border-color 0.3s;
+    }
+    .cc-pillar.is-on {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    /* ========================================
+       COMPONENT: capabilityEvolution
+       ======================================== */
+    .type-capabilityEvolution {
+      justify-content: flex-start;
+    }
+    .ce-title {
+      font-size: 48px;
+      font-weight: 560;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 56px;
+      max-width: 900px;
+    }
+    .ce-timeline {
+      display: flex;
+      gap: 0;
+      flex: 1;
+      align-items: stretch;
+    }
+    .ce-step {
+      flex: 1;
+      padding: 24px 20px;
+      border-left: 2px solid rgba(240,240,240,0.06);
+      position: relative;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+    }
+    .ce-step.is-on {
+      opacity: 1;
+      transform: none;
+    }
+    .ce-step-num {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .ce-step-cap {
+      font-size: 18px;
+      font-weight: 560;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .ce-step-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .ce-step::before {
+      content: '';
+      position: absolute;
+      top: 24px;
+      left: -5px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .ce-step.is-on::before { opacity: 1; }
+    .ce-status {
+      margin-top: 48px;
+      display: flex;
+      gap: 24px;
+    }
+    .ce-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ce-stat-n {
+      font-size: 48px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      line-height: 1;
+    }
+    .ce-stat-l {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* ========================================
+       COMPONENT: seasonTimeline (World Race Map)
+       ======================================== */
+    .type-seasonTimeline {
+      justify-content: flex-start;
+      gap: 24px;
+    }
+    .st-header { margin-bottom: 8px; }
+    .st-title {
+      font-size: 52px;
+      font-weight: 560;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+    .st-sub { font-size: 18px; color: var(--muted); }
+    .st-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 18px;
+      min-height: 610px;
+      flex: 1;
+    }
+    .st-map-wrap {
+      position: relative;
+      border: 1px solid rgba(240,240,240,0.08);
+      border-radius: 12px;
+      background:
+        radial-gradient(900px 320px at 50% 20%, rgba(0,210,190,0.06), transparent 70%),
+        linear-gradient(180deg, rgba(255,255,255,0.02), transparent 28%),
+        #0D1017;
+      overflow: hidden;
+    }
+    .st-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      opacity: 0.24;
+      pointer-events: none;
+    }
+    .st-map-svg {
+      position: absolute;
+      inset: 10px 10px 110px 10px;
+      width: calc(100% - 20px);
+      height: calc(100% - 120px);
+    }
+    .st-world path {
+      fill: rgba(180,205,235,0.07);
+      stroke: rgba(180,205,235,0.12);
+      stroke-width: 1.2;
+    }
+    .st-route-base {
+      fill: none;
+      stroke: rgba(255,255,255,0.13);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 4 8;
+    }
+    .st-route-progress {
+      fill: none;
+      stroke: var(--success);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 6px rgba(0,210,190,0.35));
+    }
+    .st-car {
+      position: absolute;
+      width: 34px;
+      height: 20px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px rgba(255,128,0,0.45));
+      transition: opacity 0.25s;
+      opacity: 0;
+    }
+    .st-car.is-on { opacity: 1; }
+    .st-markers { position: absolute; inset: 0; pointer-events: none; }
+    .st-marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      min-width: 126px;
+      pointer-events: auto;
+      text-align: center;
+      background: rgba(8,8,8,0.72);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 10px;
+      padding: 7px 8px 8px;
+      transition: border-color 0.25s, background 0.25s, transform 0.25s;
+    }
+    .st-marker:hover { transform: translate(-50%, -50%) scale(1.03); }
+    .st-circuit {
+      width: 46px;
+      height: 22px;
+      margin: 0 auto 6px;
+    }
+    .st-circuit path {
+      fill: none;
+      stroke: rgba(255,255,255,0.35);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .st-marker-gp {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: rgba(240,240,240,0.55);
+    }
+    .st-marker-cap {
+      font-size: 12px;
+      font-weight: 560;
+      margin-top: 2px;
+      color: rgba(240,240,240,0.85);
+    }
+    .st-marker-date {
+      font-size: 10px;
+      margin-top: 3px;
+      color: rgba(240,240,240,0.4);
+    }
+    .st-marker-status {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      padding: 2px 8px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+    }
+    .st-marker[data-state="won"] {
+      border-color: rgba(0,210,190,0.35);
+      background: rgba(0,210,190,0.08);
+    }
+    .st-marker[data-state="won"] .st-circuit path { stroke: var(--success); }
+    .st-marker[data-state="won"] .st-marker-status {
+      color: var(--success);
+      border-color: rgba(0,210,190,0.35);
+      background: rgba(0,210,190,0.1);
+    }
+    .st-marker[data-state="current"] {
+      border-color: rgba(255,128,0,0.45);
+      background: rgba(255,128,0,0.08);
+    }
+    .st-marker[data-state="current"] .st-circuit path { stroke: var(--accent); }
+    .st-marker[data-state="current"] .st-marker-status {
+      color: var(--accent);
+      border-color: rgba(255,128,0,0.4);
+      background: rgba(255,128,0,0.1);
+    }
+    .st-marker[data-state="next"] { opacity: 0.64; }
+    .st-marker[data-state="next"] .st-marker-status {
+      color: var(--muted);
+      border-color: rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04);
+    }
+    .st-future {
+      position: absolute;
+      right: 28px;
+      top: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+    }
+    .st-future.is-on { opacity: 1; transform: none; }
+    .st-future i {
+      font-size: 11px;
+      color: rgba(240,240,240,0.45);
+      letter-spacing: 0.12em;
+    }
+    .st-start {
+      position: absolute;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,128,0,0.35);
+      background: rgba(255,128,0,0.08);
+      color: var(--accent);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .st-start.is-on { opacity: 1; }
+    .st-season-note {
+      position: absolute;
+      right: 26px;
+      bottom: 132px;
+      font-size: 22px;
+      font-weight: 560;
+      color: rgba(240,240,240,0.18);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.35s var(--ease);
+    }
+    .st-season-note.is-on { opacity: 1; }
+    .st-timeline {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 12px;
+    }
+    .st-tm-labels {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 0;
+      font-size: 10px;
+      letter-spacing: 0.11em;
+      color: rgba(240,240,240,0.5);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .st-tm-line {
+      position: relative;
+      height: 8px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.09);
+      overflow: hidden;
+    }
+    .st-tm-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background: linear-gradient(90deg, var(--success), #6af3e6);
+      width: 0%;
+      transition: width 0.5s var(--ease);
+    }
+    .st-tm-foot {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: rgba(240,240,240,0.42);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .st-side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .st-progress-box, .st-detail {
+      border: 1px solid rgba(240,240,240,0.08);
+      border-radius: 10px;
+      background: rgba(12,12,12,0.92);
+      padding: 14px 14px;
+    }
+    .st-side-label {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .st-progress-main {
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .st-progress-main b {
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+    .st-progress-bar {
+      height: 8px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.1);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .st-progress-bar i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--success), #64e3d7);
+      transition: width 0.45s var(--ease);
+    }
+    .st-progress-pct {
+      font-size: 12px;
+      color: rgba(240,240,240,0.55);
+    }
+    .st-detail-title {
+      font-size: 14px;
+      font-weight: 560;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .st-detail-row {
+      font-size: 12px;
+      line-height: 1.45;
+      color: rgba(240,240,240,0.72);
+      margin-bottom: 6px;
+    }
+    .st-detail-row b {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: rgba(240,240,240,0.44);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .st-detail-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .st-detail-tab {
+      flex: 1;
+      border: 1px solid rgba(240,240,240,0.1);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.02);
+      color: rgba(240,240,240,0.55);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 8px;
+      cursor: pointer;
+      transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease);
+    }
+    .st-detail-tab.is-on {
+      color: var(--text);
+      border-color: rgba(255,128,0,0.45);
+      background: rgba(255,128,0,0.08);
+    }
+    .st-detail-tab i {
+      font-style: normal;
+      margin-left: 4px;
+      color: rgba(240,240,240,0.4);
+    }
+    .st-detail-pane { display: none; }
+    .st-detail-pane.is-on { display: block; }
+    .st-tel-metric {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(240,240,240,0.06);
+      font-size: 11px;
+    }
+    .st-tel-metric:last-child { border-bottom: 0; }
+    .st-tel-metric b { font-weight: 500; color: var(--text); }
+    .st-tel-metric span { color: rgba(240,240,240,0.65); font-variant-numeric: tabular-nums; }
+    .st-tel-empty {
+      font-size: 11px;
+      color: rgba(240,240,240,0.45);
+      line-height: 1.45;
+      padding: 4px 0;
+    }
+    .st-tel-chain {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(240,240,240,0.08);
+      font-size: 11px;
+      color: rgba(240,240,240,0.68);
+      line-height: 1.45;
+    }
+    .st-tel-chain b {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(240,240,240,0.42);
+      margin-bottom: 3px;
+    }
+    .st-detail .tel-status {
+      font-size: 9px;
+      padding: 2px 6px;
+      margin-top: 0;
+    }
+    .st-evo {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 16px;
+      bottom: 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(6,8,12,0.96);
+      backdrop-filter: blur(4px);
+      z-index: 6;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 14px;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+    }
+    .st-evo.is-on {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+    }
+    .st-evo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .st-evo-kicker {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(240,240,240,0.6);
+    }
+    .st-evo-title {
+      font-size: 24px;
+      font-weight: 560;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .st-evo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .st-evo [data-evo-card="today"] {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+      transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+    }
+    .st-evo.is-today [data-evo-card="today"] {
+      opacity: 1;
+      transform: none;
+    }
+    .st-evo .st-cta { opacity: 0; pointer-events: none; transform: translateY(6px); transition: opacity 0.25s var(--ease), transform 0.25s var(--ease); }
+    .st-evo.is-cta .st-cta { opacity: 1; pointer-events: auto; transform: none; }
+    .st-ver {
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.02);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: 220px auto;
+    }
+    .st-ver-shot {
+      position: relative;
+      background: #0a0d14;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      cursor: zoom-in;
+    }
+    .st-ver-shot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+    }
+    .st-ver-ph {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: rgba(240,240,240,0.35);
+      text-transform: uppercase;
+    }
+    .st-ver-body { padding: 12px; }
+    .st-ver-sub {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .st-ver-name {
+      font-size: 18px;
+      font-weight: 560;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .st-ver-date {
+      font-size: 11px;
+      color: rgba(240,240,240,0.5);
+      margin-bottom: 8px;
+    }
+    .st-ver-desc {
+      font-size: 12px;
+      color: rgba(240,240,240,0.68);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+    .st-ver-caps {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .st-ver-caps i {
+      font-size: 11px;
+      color: rgba(240,240,240,0.58);
+      font-style: normal;
+    }
+    .st-evo-foot {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .st-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,128,0,0.4);
+      background: rgba(255,128,0,0.1);
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      font-weight: 560;
+    }
+    .st-cta:hover { border-color: var(--accent); background: rgba(255,128,0,0.16); }
+    .lb {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(0,0,0,0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 26px;
+    }
+    .lb-box {
+      position: relative;
+      max-width: min(1400px, 92vw);
+      max-height: 90vh;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0b0b0b;
+    }
+    .lb-box img {
+      display: block;
+      max-width: 100%;
+      max-height: 90vh;
+      object-fit: contain;
+      background: #000;
+    }
+    .lb-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* ========================================
+       COMPONENT: grandPrix
+       ======================================== */
+    .type-grandPrix {
+      padding: 56px 80px;
+    }
+    .gp-header {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    .gp-num {
+      font-size: 72px;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      color: rgba(240,240,240,0.08);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .gp-meta { flex: 1; }
+    .gp-kicker {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .gp-name {
+      font-size: 52px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.0;
+    }
+    .gp-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 32px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 12px;
+    }
+    .gp-status.won { background: rgba(225,6,0,0.1); color: var(--primary); border: 1px solid rgba(225,6,0,0.2); }
+    .gp-status.active { background: rgba(0,210,190,0.1); color: var(--success); border: 1px solid rgba(0,210,190,0.2); }
+    .gp-status.upcoming { background: rgba(240,240,240,0.05); color: var(--muted); border: 1px solid rgba(240,240,240,0.1); }
+    .gp-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+    .gp-col { display: flex; flex-direction: column; gap: 16px; }
+    .gp-block {
+      padding: 20px;
+      border: 1px solid rgba(240,240,240,0.06);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .gp-block-label {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .gp-block-content {
+      font-size: 14px;
+      line-height: 1.6;
+      color: rgba(240,240,240,0.75);
+    }
+    .gp-upgrades {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .gp-upgrade {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .gp-upgrade-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      flex-shrink: 0;
+    }
+    .gp-obstacle {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: rgba(240,240,240,0.65);
+    }
+    .gp-obstacle-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+
+    /* ========================================
+       COMPONENT: championshipProgress
+       ======================================== */
+    .type-championshipProgress {
+      justify-content: center;
+    }
+    .chp-title {
+      font-size: 48px;
+      font-weight: 560;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .chp-sub {
+      font-size: 18px;
+      color: var(--muted);
+      margin-bottom: 64px;
+    }
+    .chp-gps {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+    }
+    .chp-gp {
+      padding: 16px 24px;
+      border-radius: 8px;
+      min-width: 160px;
+    }
+    .chp-gp.won { background: rgba(225,6,0,0.08); border: 1px solid rgba(225,6,0,0.2); }
+    .chp-gp.active { background: rgba(0,210,190,0.08); border: 1px solid rgba(0,210,190,0.2); }
+    .chp-gp.upcoming { background: var(--surface); border: 1px solid rgba(240,240,240,0.06); }
+    .chp-gp-num { font-size: 11px; letter-spacing: 0.15em; color: var(--muted); margin-bottom: 4px; }
+    .chp-gp-name { font-size: 15px; font-weight: 560; }
+    .chp-gp.won .chp-gp-name { color: var(--text); }
+    .chp-gp.active .chp-gp-name { color: var(--success); }
+    .chp-gp.upcoming .chp-gp-name { color: var(--muted); }
+    .chp-message {
+      font-size: 36px;
+      font-weight: 560;
+      letter-spacing: -0.03em;
+      line-height: 1.3;
+      max-width: 1000px;
+      color: var(--text);
+    }
+    .chp-message em { font-style: normal; color: var(--primary); }
+
+    /* ========================================
+       COMPONENT: nextRace
+       ======================================== */
+    .type-nextRace {
+      justify-content: flex-start;
+    }
+    .nr-title {
+      font-size: 52px;
+      font-weight: 560;
+      letter-spacing: -0.035em;
+      margin-bottom: 12px;
+    }
+    .nr-sub {
+      font-size: 18px;
+      color: var(--muted);
+      margin-bottom: 52px;
+    }
+    .nr-races {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .nr-race {
+      padding: 28px;
+      border: 1px solid rgba(240,240,240,0.08);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .nr-race-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .nr-race-badge.planned {
+      background: rgba(255,128,0,0.1);
+      color: var(--accent);
+      border: 1px solid rgba(255,128,0,0.2);
+    }
+    .nr-race-badge.discovery {
+      background: rgba(240,240,240,0.06);
+      color: var(--muted);
+      border: 1px solid rgba(240,240,240,0.1);
+    }
+    .nr-race-name {
+      font-size: 22px;
+      font-weight: 560;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .nr-race-problem {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .nr-race-impact {
+      font-size: 12px;
+      color: rgba(240,240,240,0.45);
+      line-height: 1.5;
+      border-top: 1px solid rgba(240,240,240,0.06);
+      padding-top: 12px;
+    }
+
+    /* ========================================
+       COMPONENT: communitySignal
+       ======================================== */
+    .type-communitySignal {
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(800px 600px at 30% 60%, rgba(0,210,190,0.04), transparent 55%),
+        var(--background);
+    }
+    .cs-inner {
+      max-width: 1200px;
+      text-align: center;
+    }
+    .cs-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--success);
+      margin-bottom: 28px;
+    }
+    .cs-title {
+      font-size: 72px;
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 1.0;
+      margin-bottom: 32px;
+    }
+    .cs-body {
+      font-size: 22px;
+      color: var(--muted);
+      max-width: 800px;
+      margin: 0 auto 56px;
+      line-height: 1.5;
+    }
+    .cs-signals {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .cs-signal {
+      padding: 12px 24px;
+      border: 1px solid rgba(0,210,190,0.15);
+      border-radius: 32px;
+      font-size: 14px;
+      color: rgba(240,240,240,0.5);
+    }
+
+    /* ========================================
+       COMPONENT: closingHero
+       ======================================== */
+    .type-closingHero {
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(1200px 800px at 50% 50%, rgba(225,6,0,0.06), transparent 60%),
+        var(--background);
+    }
+    .hero-inner {
+      text-align: center;
+      max-width: 1400px;
+    }
+    .hero-pre {
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 36px;
+    }
+    .hero-title {
+      font-size: 96px;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 0.92;
+      margin-bottom: 48px;
+    }
+    .hero-title em {
+      font-style: normal;
+      color: var(--primary);
+    }
+    .hero-body {
+      font-size: 24px;
+      color: var(--muted);
+      max-width: 900px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* ========================================
+       COMPONENTS: SEASON TELEMETRY
+       ======================================== */
+    .type-telemetryTransition { justify-content: center; align-items: center; text-align: center; }
+    .tt-title { font-size: 72px; font-weight: 620; letter-spacing: -0.045em; line-height: 0.95; max-width: 1200px; }
+    .tt-sub { margin-top: 26px; font-size: 22px; color: var(--muted); max-width: 900px; line-height: 1.45; }
+    .tt-chain {
+      margin-top: 42px;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary);
+      border: 1px solid rgba(225,6,0,0.25);
+      padding: 12px 20px;
+      border-radius: 10px;
+      display: inline-block;
+    }
+
+    .type-seasonTelemetry { justify-content: flex-start; }
+    .tel-title { font-size: 48px; font-weight: 560; letter-spacing: -0.03em; margin-bottom: 12px; }
+    .tel-sub { font-size: 16px; color: var(--muted); margin-bottom: 30px; }
+    .tel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .tel-card {
+      border: 1px solid rgba(240,240,240,0.08);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.02);
+      padding: 14px;
+    }
+    .tel-k { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .tel-n { font-size: 18px; font-weight: 560; margin-bottom: 6px; }
+    .tel-d { font-size: 12px; color: rgba(240,240,240,0.65); line-height: 1.5; }
+    .tel-status {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-radius: 10px;
+      padding: 3px 8px;
+      border: 1px solid transparent;
+    }
+    .tel-status.measured { color: var(--success); border-color: rgba(0,210,190,0.35); background: rgba(0,210,190,0.12); }
+    .tel-status.baseline { color: var(--accent); border-color: rgba(255,128,0,0.35); background: rgba(255,128,0,0.1); }
+    .tel-status.coming { color: var(--muted); border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); }
+    .tel-status.observed { color: #8ac8ff; border-color: rgba(138,200,255,0.35); background: rgba(138,200,255,0.09); }
+    .tel-metrics {
+      border: 1px solid rgba(240,240,240,0.08);
+      border-radius: 10px;
+      padding: 14px;
+      background: rgba(255,255,255,0.02);
+      margin-bottom: 12px;
+    }
+    .tel-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(240,240,240,0.06);
+      font-size: 13px;
+    }
+    .tel-row:last-child { border-bottom: 0; }
+    .tel-row b { color: var(--text); font-weight: 500; }
+    .tel-row i { color: rgba(240,240,240,0.6); font-style: normal; }
+    .tel-replan {
+      border: 1px solid rgba(240,240,240,0.08);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.02);
+      padding: 14px;
+    }
+    .tel-rep-row {
+      display: grid;
+      grid-template-columns: 170px 1fr 90px;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+      font-size: 12px;
+    }
+    .tel-bar { height: 8px; border-radius: 6px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .tel-bar i { display: block; height: 100%; width: 45%; background: linear-gradient(90deg, #3aa0ff, #8fc9ff); opacity: 0.55; }
+
+    .type-metricMaturity .mm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .mm-card {
+      border: 1px solid rgba(240,240,240,0.08);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.02);
+      padding: 16px;
+    }
+    .mm-title { font-size: 18px; font-weight: 560; margin-bottom: 10px; }
+    .mm-step { margin-bottom: 10px; font-size: 12px; color: rgba(240,240,240,0.7); line-height: 1.5; }
+    .mm-step b { display: block; font-size: 10px; letter-spacing: 0.14em; color: rgba(240,240,240,0.45); text-transform: uppercase; margin-bottom: 3px; }
+
+    .type-capabilityOutcomeChain .co-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .co-card {
+      border: 1px solid rgba(240,240,240,0.08);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.02);
+      padding: 16px;
+    }
+    .co-chain { display: grid; gap: 8px; }
+    .co-node {
+      border: 1px solid rgba(240,240,240,0.09);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      color: rgba(240,240,240,0.75);
+      line-height: 1.5;
+    }
+    .co-node b { display: block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(240,240,240,0.48); margin-bottom: 4px; }
+    .co-arrow { text-align: center; color: rgba(240,240,240,0.35); }
+
+    .type-businessOutcomes .bo-list, .type-gapToP1 .gp1-list {
+      display: grid;
+      gap: 10px;
+    }
+    .bo-item, .gp1-item {
+      border: 1px solid rgba(240,240,240,0.08);
+      border-radius: 10px;
+      padding: 12px;
+      background: rgba(255,255,255,0.02);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .bo-main, .gp1-main { font-size: 13px; color: rgba(240,240,240,0.8); line-height: 1.45; }
+    .bo-main b, .gp1-main b { color: var(--text); font-weight: 560; display: block; margin-bottom: 2px; }
+    .bo-ev {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--muted);
+    }
+    .bo-ev.proven { color: var(--success); border-color: rgba(0,210,190,0.35); background: rgba(0,210,190,0.1); }
+    .bo-ev.observed { color: #8ac8ff; border-color: rgba(138,200,255,0.35); background: rgba(138,200,255,0.1); }
+    .bo-ev.expected { color: var(--accent); border-color: rgba(255,128,0,0.35); background: rgba(255,128,0,0.1); }
+    .gp1-state {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .gp1-state.green { color: var(--success); border-color: rgba(0,210,190,0.35); }
+    .gp1-state.yellow { color: var(--warning); border-color: rgba(255,242,0,0.35); }
+    .gp1-state.red { color: #ff7d7d; border-color: rgba(255,125,125,0.35); }
+
+    /* ========================================
+       STATUS INDICATORS
+       ======================================== */
+    .status-green { color: var(--success); }
+    .status-yellow { color: var(--warning); }
+    .status-red { color: var(--danger); }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .status-pill.green {
+      background: rgba(0,210,190,0.1);
+      color: var(--success);
+      border: 1px solid rgba(0,210,190,0.2);
+    }
+    .status-pill.yellow {
+      background: rgba(255,242,0,0.08);
+      color: var(--warning);
+      border: 1px solid rgba(255,242,0,0.2);
+    }
+    .status-pill.red {
+      background: rgba(225,6,0,0.08);
+      color: var(--danger);
+      border: 1px solid rgba(225,6,0,0.2);
+    }
+
+    /* ========================================
+       COMPACT / MOBILE
+       ======================================== */
+    body.is-compact .stage-wrap {
+      position: static;
+      background: var(--background);
+      transform: none !important;
+    }
+    body.is-compact .stage {
+      width: 100%;
+      height: auto;
+      min-height: 100vh;
+    }
+    body.is-compact .slide {
+      position: relative;
+      padding: 40px 24px 88px;
+    }
+    body.is-compact .rs-q { font-size: 42px; }
+    body.is-compact .cc-title { font-size: 48px; }
+    body.is-compact .pw-title { font-size: 36px; }
+    body.is-compact .gp-name { font-size: 30px; }
+    body.is-compact .gp-body { grid-template-columns: 1fr; }
+    body.is-compact .rmap-groups { grid-template-columns: 1fr 1fr; }
+    body.is-compact .nr-races { grid-template-columns: 1fr; }
+    body.is-compact .frag-grid { grid-template-columns: repeat(3, 1fr); }
+    body.is-compact .pw-panels { grid-template-columns: repeat(3, 1fr); }
+    body.is-compact .ce-timeline { flex-direction: column; gap: 16px; }
+    body.is-compact .st-layout { grid-template-columns: 1fr; min-height: 0; }
+    body.is-compact .st-map-svg { inset: 8px 8px 130px 8px; width: calc(100% - 16px); height: calc(100% - 138px); }
+    body.is-compact .st-marker { min-width: 96px; padding: 6px 6px; }
+    body.is-compact .st-marker-cap { font-size: 10px; }
+    body.is-compact .st-side { order: -1; }
+    body.is-compact .st-evo-grid { grid-template-columns: 1fr; }
+    body.is-compact .st-ver { grid-template-rows: 160px auto; }
+    body.is-compact .chp-message { font-size: 24px; }
+    body.is-compact .cs-title { font-size: 40px; }
+    body.is-compact .hero-title { font-size: 48px; }
+    body.is-compact .tt-title { font-size: 40px; }
+    body.is-compact .tt-sub { font-size: 16px; }
+    body.is-compact .tt-chain { font-size: 14px; }
+    body.is-compact .tel-grid { grid-template-columns: 1fr 1fr; }
+    body.is-compact .type-metricMaturity .mm-grid,
+    body.is-compact .type-capabilityOutcomeChain .co-grid { grid-template-columns: 1fr; }
+    body.is-compact .counter { left: 18px; }
+    body.is-compact .tools { right: 10px; }
+    body.is-compact .nav-hit { width: 28px; }
+
+    @media (max-width: 720px) {
+      .deck-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    // ========================================
+    // CONFIGURATION
+    // ========================================
+    const CONFIG = {
+      storageKey: "hub-evo.v1",
+      editorStorageKey: "hub-evo.editor.v1",
+      stageW: 1920,
+      stageH: 1080,
+      idleMs: 2400,
+      compactWidth: 860
+    };
+
+    const ICONS = {
+      home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11.5 12 5l8 6.5V20H4z"/><path d="M9 20v-6h6v6"/></svg>',
+      grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>',
+      notes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 5h12v14H8l-2-2z"/><path d="M9 9h6M9 13h4"/></svg>',
+      full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 5H5v3M16 5h3v3M8 19H5v-3M16 19h3v-3"/></svg>',
+      help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M9.5 10a2.5 2.5 0 1 1 3.3 2.3c-.7.3-1.3.8-1.3 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
+      edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="m12 6 4 4"/></svg>'
+    };
+
+    // ========================================
+    // THEMES
+    // ========================================
+    const THEMES = {
+      "pit-wall": {
+        name: "Pit Wall",
+        hint: "Carbono escuro, vermelho F1, telemetria",
+        primary: "#E10600",
+        secondary: "#0A0A0A",
+        accent: "#FF8000",
+        background: "#0D0D0D",
+        surface: "#141414",
+        surfaceAlt: "#1E1E1E",
+        text: "#F0F0F0",
+        muted: "#8A8A8A",
+        success: "#00D2BE",
+        warning: "#FFF200"
+      },
+      "race-control": {
+        name: "Race Control",
+        hint: "Azul profundo, dados em branco",
+        primary: "#0066FF",
+        secondary: "#060A14",
+        accent: "#00A3FF",
+        background: "#080C18",
+        surface: "#0D1220",
+        surfaceAlt: "#141A2C",
+        text: "#E8EEFF",
+        muted: "#7080A0",
+        success: "#00D2BE",
+        warning: "#FFF200"
+      },
+      "engineering": {
+        name: "Engineering",
+        hint: "Preto absoluto, branco frio",
+        primary: "#FFFFFF",
+        secondary: "#000000",
+        accent: "#E10600",
+        background: "#000000",
+        surface: "#0A0A0A",
+        surfaceAlt: "#111111",
+        text: "#FFFFFF",
+        muted: "#666666",
+        success: "#00D2BE",
+        warning: "#FFF200"
+      },
+      "executive-dark": {
+        name: "Executivo escuro",
+        hint: "Preto cinema, metal quente",
+        primary: "#C4A574",
+        secondary: "#0E0E0E",
+        accent: "#D9C3A0",
+        background: "#0E0E0E",
+        surface: "#171717",
+        surfaceAlt: "#202020",
+        text: "#EDECE8",
+        muted: "#8A8A86",
+        success: "#5BA87A",
+        warning: "#D4A054"
+      }
+    };
+
+    // ========================================
+    // PRODUCT EVOLUTION DATA
+    // Separação limpa: o que construímos / o que vivemos / para onde vamos
+    // ========================================
+    const PRODUCT_EVOLUTION_DATA = {
+
+      // DELIVERY HISTORY — "O que construímos"
+      // Fonte futura: GitHub (commits, PRs, releases, branches)
+      deliveryHistory: {
+        source: "placeholder",
+        repository: "[PLACEHOLDER: owner/repo]",
+        totalCommits: "[PLACEHOLDER]",
+        totalContributors: "[PLACEHOLDER]",
+        firstCommit: "[PLACEHOLDER: YYYY-MM-DD]",
+        latestRelease: "[PLACEHOLDER]",
+        sprints: [
+          // Exemplo conceitual — será populado via análise do GitHub
+          // {
+          //   id: "s-01",
+          //   name: "[PLACEHOLDER: Sprint 01]",
+          //   period: { start: "YYYY-MM", end: "YYYY-MM" },
+          //   gp: "gp-01",
+          //   capabilities: [],
+          //   commits: [],   // agrupados/classificados por IA futuramente
+          //   prs: []
+          // }
+        ],
+        capabilities: [
+          // Capacidades entregues — alimentadas futuramente
+          // {
+          //   id: "cap-01",
+          //   name: "[PLACEHOLDER]",
+          //   gp: "gp-01",
+          //   sprint: "s-01",
+          //   deliveredAt: "[PLACEHOLDER]",
+          //   description: "[PLACEHOLDER]"
+          // }
+        ]
+      },
+
+      // JOURNEY MEMORY — "O que vivemos"
+      // Fonte: humano — obstáculos, decisões, lições não estão no GitHub
+      journeyMemory: [
+        // Estrutura conceitual — a ser preenchida com dados reais
+        // {
+        //   id: "j-001",
+        //   type: "obstacle",         // obstacle | decision | breakthrough | lesson | incident
+        //   title: "[PLACEHOLDER]",
+        //   period: { month: null, sprint: null, gp: null },
+        //   relatedCapability: null,
+        //   challenge: "[PLACEHOLDER]",
+        //   impact: "[PLACEHOLDER]",
+        //   decision: "[PLACEHOLDER]",
+        //   resolution: "[PLACEHOLDER]",
+        //   lessonLearned: "[PLACEHOLDER]"
+        // }
+      ],
+
+      // PRODUCT BACKLOG — "Para onde vamos"
+      // Estruturado como desafios / capacidades, não como lista de tarefas
+      productBacklog: [
+        {
+          id: "b-001",
+          type: "challenge",
+          gpName: "GP — Predictability",
+          gapRef: "g-delivery-predictability",
+          problem: "Como antecipamos riscos antes que eles virem problemas?",
+          desiredCapability: "[PLACEHOLDER: Capacidade de predição de risco]",
+          expectedImpact: "[PLACEHOLDER: Redução do tempo de resposta a incidentes]",
+          possibleSolutions: [],
+          status: "discovery",
+          priority: "high",
+          owner: "[PLACEHOLDER]",
+          communitySignals: { votes: 0, comments: [] }
+        },
+        {
+          id: "b-002",
+          type: "challenge",
+          gpName: "GP — Adoption",
+          gapRef: "g-visibility-adoption",
+          problem: "Como garantimos que o Hub seja a fonte de verdade?",
+          desiredCapability: "[PLACEHOLDER: Integração com fontes existentes]",
+          expectedImpact: "[PLACEHOLDER: Redução de informação fragmentada]",
+          possibleSolutions: [],
+          status: "planned",
+          priority: "high",
+          owner: "[PLACEHOLDER]",
+          communitySignals: { votes: 0, comments: [] }
+        },
+        {
+          id: "b-003",
+          type: "challenge",
+          gpName: "GP — Intelligence",
+          gapRef: "g-risk-intelligence",
+          problem: "Como utilizamos IA para identificar onde atenção é necessária?",
+          desiredCapability: "[PLACEHOLDER: Módulo de inteligência e alertas]",
+          expectedImpact: "[PLACEHOLDER: Decisões mais rápidas com menos esforço]",
+          possibleSolutions: [],
+          status: "discovery",
+          priority: "medium",
+          owner: "[PLACEHOLDER]",
+          communitySignals: { votes: 0, comments: [] }
+        },
+        {
+          id: "b-004",
+          type: "challenge",
+          gpName: "GP — Automation",
+          gapRef: "g-automation-manual",
+          problem: "O que ainda depende de atualização manual?",
+          desiredCapability: "[PLACEHOLDER: Automação de coleta e atualização de dados]",
+          expectedImpact: "[PLACEHOLDER: Dados sempre atualizados sem custo operacional]",
+          possibleSolutions: [],
+          status: "discovery",
+          priority: "medium",
+          owner: "[PLACEHOLDER]",
+          communitySignals: { votes: 0, comments: [] }
+        }
+      ],
+
+      // TELEMETRY — Season Telemetry
+      telemetry: {
+        dimensions: [
+          {
+            id: "reliability",
+            name: "Reliability",
+            status: "measured", // measured | baseline | coming
+            summary: "Disponibilidade e estabilidade operacional",
+            metrics: [
+              { id: "availability", label: "Availability", value: "[PLACEHOLDER]%", target: "[PLACEHOLDER]%", trend: "[PLACEHOLDER]", status: "measured" },
+              { id: "critical-incidents", label: "Critical Incidents", value: "[PLACEHOLDER]", trend: "[PLACEHOLDER]", status: "baseline" },
+              { id: "mttr", label: "MTTR", value: "[PLACEHOLDER]", trend: "[PLACEHOLDER]", status: "coming" }
+            ]
+          },
+          {
+            id: "security",
+            name: "Security",
+            status: "baseline",
+            summary: "Exposição e vulnerabilidades críticas",
+            metrics: [
+              { id: "critical-vulns", label: "Critical Vulnerabilities", value: "[PLACEHOLDER]", status: "baseline" },
+              { id: "overdue-vulns", label: "Overdue Vulnerabilities", value: "[PLACEHOLDER]", status: "coming" },
+              { id: "sla-compliance", label: "SLA Compliance", value: "[PLACEHOLDER]%", status: "coming" }
+            ]
+          },
+          {
+            id: "obsolescence",
+            name: "Obsolescence",
+            status: "baseline",
+            summary: "Risco tecnológico por EOL e dívida técnica",
+            metrics: [
+              { id: "tech-exposure", label: "Technology Exposure", value: "[PLACEHOLDER]%", status: "baseline" },
+              { id: "eol-components", label: "EOL Components", value: "[PLACEHOLDER]", status: "coming" },
+              { id: "remediation-progress", label: "Remediation Progress", value: "[PLACEHOLDER]%", status: "coming" }
+            ]
+          },
+          {
+            id: "delivery-predictability",
+            name: "Delivery Predictability",
+            status: "baseline",
+            summary: "Previsibilidade de entrega e replanejamento",
+            metrics: [
+              { id: "on-track", label: "On Track", value: "[PLACEHOLDER]%", status: "baseline" },
+              { id: "replanned", label: "Replanned Milestones", value: "[PLACEHOLDER]%", status: "baseline" },
+              { id: "avg-replans", label: "Average Replans", value: "[PLACEHOLDER]", status: "coming" }
+            ]
+          },
+          {
+            id: "engineering-maturity",
+            name: "Maturidade de Engenharia",
+            status: "coming",
+            summary: "Evolução da maturidade técnica e capacidade de engenharia",
+            metrics: [
+              { id: "quality-signals", label: "Quality Signals", value: "[PLACEHOLDER]", status: "coming" },
+              { id: "lead-time", label: "Lead Time", value: "[PLACEHOLDER]", status: "coming" },
+              { id: "failure-rate", label: "Change Failure Rate", value: "[PLACEHOLDER]", status: "coming" }
+            ]
+          },
+          {
+            id: "business-impact",
+            name: "Business Impact",
+            status: "observed",
+            summary: "Efeito percebido no negócio e decisão executiva",
+            metrics: [
+              { id: "decision-speed", label: "Decision Speed", value: "[PLACEHOLDER]", status: "observed" },
+              { id: "exposure-reduction", label: "Operational Exposure", value: "[PLACEHOLDER]", status: "expected" },
+              { id: "transparency", label: "Transparency", value: "[PLACEHOLDER]", status: "observed" }
+            ]
+          }
+        ],
+        replanningCauses: [
+          { cause: "Dependency", pct: "[PLACEHOLDER]%" },
+          { cause: "Architecture", pct: "[PLACEHOLDER]%" },
+          { cause: "Scope Change", pct: "[PLACEHOLDER]%" },
+          { cause: "Environment", pct: "[PLACEHOLDER]%" },
+          { cause: "Vendor", pct: "[PLACEHOLDER]%" }
+        ]
+      },
+
+      metricMaturity: [
+        {
+          id: "mm-replanning",
+          metric: "Project Replanning",
+          status: "baseline", // measured | baseline | coming
+          before: "No consolidated measurement.",
+          today: "Baseline being created.",
+          next: "Root cause analysis + predictive patterns."
+        },
+        {
+          id: "mm-obsolescence",
+          metric: "Technology Obsolescence",
+          status: "baseline",
+          before: "Fragmented visibility across domains.",
+          today: "Consolidated baseline in progress.",
+          next: "Exposure trend + risk-weighted prioritization."
+        }
+      ],
+
+      capabilityOutcomeChains: [
+        {
+          id: "chain-01",
+          capability: "Visão Unificada de Maturidade",
+          telemetry: ["Availability", "Incidents", "Maturity Signals"],
+          technologyOutcome: "Identificação e priorização mais rápidas com base em sinais de maturidade.",
+          businessOutcome: "Menor exposição operacional e decisões executivas mais rápidas."
+        },
+        {
+          id: "chain-02",
+          capability: "Project Governance Module",
+          telemetry: ["On Track", "Replans", "Forecast Accuracy"],
+          technologyOutcome: "Delivery predictability became measurable.",
+          businessOutcome: "Improved planning confidence and investment decisions."
+        }
+      ],
+
+      businessOutcomes: [
+        { outcome: "Faster risk identification", evidenceLevel: "observed", evidence: "[PLACEHOLDER]" },
+        { outcome: "Reduced operational exposure", evidenceLevel: "expected", evidence: "[PLACEHOLDER]" },
+        { outcome: "Better delivery predictability", evidenceLevel: "observed", evidence: "[PLACEHOLDER]" },
+        { outcome: "Improved executive transparency", evidenceLevel: "observed", evidence: "[PLACEHOLDER]" },
+        { outcome: "Better investment decision support", evidenceLevel: "expected", evidence: "[PLACEHOLDER]" }
+      ],
+
+      gapsToP1: [
+        {
+          id: "g-reliability-target",
+          dimension: "Reliability",
+          current: "[PLACEHOLDER]",
+          target: "[PLACEHOLDER]",
+          gap: "[PLACEHOLDER]",
+          status: "yellow"
+        },
+        {
+          id: "g-security-coverage",
+          dimension: "Security",
+          current: "[PLACEHOLDER]",
+          target: "[PLACEHOLDER]",
+          gap: "[PLACEHOLDER]",
+          status: "yellow"
+        },
+        {
+          id: "g-delivery-predictability",
+          dimension: "Delivery Predictability",
+          current: "[PLACEHOLDER]",
+          target: "[PLACEHOLDER]",
+          gap: "[PLACEHOLDER]",
+          status: "red"
+        }
+      ]
+    };
+
+    // ========================================
+    // SEASON CONFIG — estrutura narrativa F1
+    // ========================================
+    const SEASON_CONFIG = {
+      championship: {
+        title: "Technology Hub",
+        objective: "[PLACEHOLDER: Objetivo estratégico da organização de Tecnologia]",
+        season: "2024–2025",
+        durationMonths: 8,
+        team: "[PLACEHOLDER: Nome do time / área]"
+      },
+
+      // Mapeamento conceitual F1 × Tecnologia
+      f1Mapping: [
+        { f1: "Campeonato",          tech: "Objetivo estratégico" },
+        { f1: "Temporada",           tech: "Período de evolução do produto" },
+        { f1: "Grand Prix",          tech: "Grande desafio / capacidade a conquistar" },
+        { f1: "Sprint",              tech: "Ciclo de evolução / entrega" },
+        { f1: "Cars",                tech: "Produtos, sistemas e iniciativas" },
+        { f1: "Drivers",             tech: "Times / responsáveis" },
+        { f1: "Pit Crew",            tech: "Times especialistas" },
+        { f1: "Telemetry",           tech: "KPIs, métricas e sinais" },
+        { f1: "Race Strategy",       tech: "Planejamento" },
+        { f1: "Pit Stop",            tech: "Correção / intervenção" },
+        { f1: "Upgrade",             tech: "Evolução de capacidade" },
+        { f1: "Race Control",        tech: "Governança" },
+        { f1: "Pit Wall",            tech: "Technology Hub" },
+        { f1: "Posição no campeonato", tech: "Maturidade / avanço ao objetivo" }
+      ],
+
+      // Grand Prix — desafios/capacidades conquistadas
+      // Dados reais a serem inseridos posteriormente
+      grandsPrix: [
+        {
+          id: "gp-01",
+          num: "GP 01",
+          name: "Visibilidade",
+          status: "won",            // won | active | upcoming
+          month: "[PLACEHOLDER]",
+          period: "[PLACEHOLDER]",
+          map: { x: 0.14, y: 0.54 },
+          challenge: "[PLACEHOLDER: Qual era o desafio de visibilidade?]",
+          whyItMattered: "[PLACEHOLDER: Por que visibilidade era crítica neste momento?]",
+          obstacles: [],            // refs para journeyMemory
+          upgrades: [
+            "[PLACEHOLDER: Capacidade entregue]",
+            "[PLACEHOLDER: Capacidade entregue]"
+          ],
+          result: "[PLACEHOLDER: O que mudou depois?]",
+          telemetry: {
+            dimension: "business-impact",
+            metrics: [
+              { label: "Visibility Coverage", value: "[PLACEHOLDER]", status: "baseline" },
+              { label: "Domains Consolidated", value: "[PLACEHOLDER]", status: "baseline" }
+            ],
+            technologyOutcome: "[PLACEHOLDER: Visibilidade fragmentada tornou-se centralizada.]",
+            businessOutcome: "[PLACEHOLDER: Liderança passou a ter uma visão única de Tecnologia.]",
+            chainRef: null
+          },
+          lessonsLearned: []
+        },
+        {
+          id: "gp-02",
+          num: "GP 02",
+          name: "Responsabilidade",
+          status: "won",
+          month: "[PLACEHOLDER]",
+          period: "[PLACEHOLDER]",
+          map: { x: 0.32, y: 0.34 },
+          challenge: "[PLACEHOLDER: Qual era o desafio de responsabilidade?]",
+          whyItMattered: "[PLACEHOLDER: Por que responsabilidade era crítica?]",
+          obstacles: [],
+          upgrades: [
+            "[PLACEHOLDER: Capacidade entregue]"
+          ],
+          result: "[PLACEHOLDER: O que mudou depois?]",
+          telemetry: {
+            dimension: "business-impact",
+            metrics: [
+              { label: "Ownership Coverage", value: "[PLACEHOLDER]", status: "baseline" },
+              { label: "Unowned Assets", value: "[PLACEHOLDER]", status: "coming" }
+            ],
+            technologyOutcome: "[PLACEHOLDER: Responsabilidades tornaram-se explícitas e rastreáveis.]",
+            businessOutcome: "[PLACEHOLDER: Decisões passaram a ter owner claro.]",
+            chainRef: null
+          },
+          lessonsLearned: []
+        },
+        {
+          id: "gp-03",
+          num: "GP 03",
+          name: "Maturidade",
+          status: "won",
+          month: "[PLACEHOLDER]",
+          period: "[PLACEHOLDER]",
+          map: { x: 0.44, y: 0.58 },
+          challenge: "[PLACEHOLDER: Como evoluímos a maturidade da tecnologia?]",
+          whyItMattered: "[PLACEHOLDER]",
+          obstacles: [],
+          upgrades: [
+            "[PLACEHOLDER: Capacidade entregue]"
+          ],
+          result: "[PLACEHOLDER]",
+          telemetry: {
+            dimension: "reliability",
+            metrics: [
+              { label: "Availability", value: "[PLACEHOLDER]%", status: "measured" },
+              { label: "Critical Incidents", value: "[PLACEHOLDER]", status: "baseline" },
+              { label: "Maturity Signals", value: "[PLACEHOLDER]", status: "baseline" }
+            ],
+            technologyOutcome: "[PLACEHOLDER: Sinais de maturidade tornaram-se visíveis e comparáveis.]",
+            businessOutcome: "[PLACEHOLDER: Liderança passou a enxergar evolução de maturidade com mais clareza.]",
+            chainRef: "chain-01"
+          },
+          lessonsLearned: []
+        },
+        {
+          id: "gp-04",
+          num: "GP 04",
+          name: "Risco",
+          status: "won",
+          month: "[PLACEHOLDER]",
+          period: "[PLACEHOLDER]",
+          map: { x: 0.58, y: 0.42 },
+          challenge: "[PLACEHOLDER: Como identificamos e gerimos riscos?]",
+          whyItMattered: "[PLACEHOLDER]",
+          obstacles: [],
+          upgrades: [
+            "[PLACEHOLDER: Capacidade entregue]"
+          ],
+          result: "[PLACEHOLDER]",
+          telemetry: {
+            dimension: "security",
+            metrics: [
+              { label: "Critical Vulnerabilities", value: "[PLACEHOLDER]", status: "baseline" },
+              { label: "Critical Exposure", value: "[PLACEHOLDER]", status: "baseline" },
+              { label: "SLA Compliance", value: "[PLACEHOLDER]%", status: "coming" }
+            ],
+            technologyOutcome: "[PLACEHOLDER: Exposição crítica tornou-se visível e priorizável.]",
+            businessOutcome: "[PLACEHOLDER: Riscos passaram a ser tratados com antecedência.]",
+            chainRef: null
+          },
+          lessonsLearned: []
+        },
+        {
+          id: "gp-05",
+          num: "GP 05",
+          name: "Entrega",
+          status: "active",
+          month: "[PLACEHOLDER]",
+          period: "[PLACEHOLDER]",
+          map: { x: 0.72, y: 0.56 },
+          challenge: "[PLACEHOLDER: Como acompanhamos entrega de valor?]",
+          whyItMattered: "[PLACEHOLDER]",
+          obstacles: [],
+          upgrades: [],
+          result: "[EM ANDAMENTO]",
+          telemetry: {
+            dimension: "delivery-predictability",
+            metrics: [
+              { label: "On Track", value: "[PLACEHOLDER]%", status: "baseline" },
+              { label: "Replanned Milestones", value: "[PLACEHOLDER]%", status: "baseline" },
+              { label: "Average Replans", value: "[PLACEHOLDER]", status: "coming" }
+            ],
+            technologyOutcome: "[PLACEHOLDER: Replanejamento tornou-se mensurável.]",
+            businessOutcome: "[PLACEHOLDER: Maior confiança no planejamento de entregas.]",
+            chainRef: "chain-02"
+          },
+          lessonsLearned: []
+        },
+        {
+          id: "gp-06",
+          num: "GP 06",
+          name: "Engenharia",
+          status: "upcoming",
+          month: "[PLACEHOLDER]",
+          period: "[PLACEHOLDER]",
+          map: { x: 0.82, y: 0.34 },
+          challenge: "[PLACEHOLDER]",
+          whyItMattered: "[PLACEHOLDER]",
+          obstacles: [],
+          upgrades: [],
+          result: "[PLACEHOLDER]",
+          telemetry: [],
+          lessonsLearned: []
+        },
+        {
+          id: "gp-07",
+          num: "GP 07",
+          name: "Inteligência",
+          status: "upcoming",
+          month: "[PLACEHOLDER]",
+          period: "[PLACEHOLDER]",
+          map: { x: 0.89, y: 0.52 },
+          challenge: "[PLACEHOLDER]",
+          whyItMattered: "[PLACEHOLDER]",
+          obstacles: [],
+          upgrades: [],
+          result: "[PLACEHOLDER]",
+          telemetry: [],
+          lessonsLearned: []
+        },
+        {
+          id: "gp-08",
+          num: "GP 08",
+          name: "Centro de Comando",
+          status: "upcoming",
+          month: "[PLACEHOLDER]",
+          period: "[PLACEHOLDER]",
+          map: { x: 0.95, y: 0.44 },
+          challenge: "[PLACEHOLDER]",
+          whyItMattered: "[PLACEHOLDER]",
+          obstacles: [],
+          upgrades: [],
+          result: "[PLACEHOLDER]",
+          telemetry: [],
+          lessonsLearned: []
+        }
+      ],
+
+      // Meses da temporada (8 meses)
+      months: [
+        { label: "[MÊS 1]", status: "done", gps: ["gp-01"] },
+        { label: "[MÊS 2]", status: "done", gps: ["gp-02"] },
+        { label: "[MÊS 3]", status: "done", gps: ["gp-03"] },
+        { label: "[MÊS 4]", status: "done", gps: ["gp-04"] },
+        { label: "[MÊS 5]", status: "active", gps: ["gp-05"] },
+        { label: "[MÊS 6]", status: "active", gps: ["gp-06"] },
+        { label: "[MÊS 7]", status: "active", gps: ["gp-07"] },
+        { label: "[MÊS 8]", status: "active", gps: ["gp-08"] }
+      ],
+
+      // Evolução visual do próprio Hub durante a temporada
+      hubEvolution: {
+        versions: [
+          {
+            id: "initial",
+            date: "[PLACEHOLDER]",
+            image: "assets/hub-start.png",
+            title: "Onde começamos",
+            subtitle: "STARTING CAR",
+            description: "[PLACEHOLDER]",
+            capabilities: [
+              "[PLACEHOLDER]",
+              "[PLACEHOLDER]"
+            ]
+          },
+          {
+            id: "today",
+            date: "[PLACEHOLDER]",
+            image: "assets/hub-current.png",
+            title: "Onde estamos hoje",
+            subtitle: "TODAY'S CAR",
+            description: "[PLACEHOLDER]",
+            capabilities: [
+              "[PLACEHOLDER]",
+              "[PLACEHOLDER]"
+            ]
+          }
+        ],
+        productLink: {
+          enabled: true,
+          label: "ACESSAR O HUB ↗",
+          url: "https://[CONFIGURABLE]",
+          openInNewTab: true
+        }
+      }
+    };
+
+    // ========================================
+    // PRESENTATION REGISTRY
+    // ========================================
+    const PRESENTATIONS = [
+      {
+        id: "hub-evolution",
+        title: "Technology Hub",
+        subtitle: "8 meses construindo o Pit Wall da Tecnologia",
+        category: "Evolução de Produto",
+        date: "2025",
+        status: "Em construção",
+        theme: "pit-wall",
+        brand: {
+          name: "Technology",
+          logo: null,
+          logoMark: null
+        },
+        thumbnail: "pitwall",
+        slides: [
+          // ─── ATO 01: O PROBLEMA ───────────────────────────────────────
+          {
+            id: "opening-question",
+            type: "raceStart",
+            steps: 3,
+            question: "Está tudo bem?",
+            sub: "Uma pergunta simples. Uma resposta que deveria ser imediata.",
+            chips: [
+              { label: "Projetos", highlight: false },
+              { label: "Engenharia", highlight: false },
+              { label: "Arquitetura", highlight: false },
+              { label: "Cyber", highlight: false },
+              { label: "Incidentes", highlight: false },
+              { label: "Riscos", highlight: false },
+              { label: "Métricas", highlight: false },
+              { label: "Roadmaps", highlight: false },
+              { label: "Backlogs", highlight: false },
+              { label: "Times", highlight: false },
+              { label: "Pessoas", highlight: false },
+              { label: "Responsabilidade", highlight: true }
+            ],
+            answer: "Antes do Hub, responder essa pergunta exigia uma jornada.",
+            notes: "Abra com silêncio. Deixe a pergunta sozinha por alguns segundos. Não explique ainda. Passo 1: aparecem os chips — domínios onde a resposta poderia estar. Passo 2: todos ficam dispersos, com destaque em Responsabilidade. Passo 3: aparece a resposta. A sensação que queremos: 'para responder isso, eu precisaria de quanto tempo?'"
+          },
+          {
+            id: "fragmentation",
+            type: "fragmentation",
+            steps: 3,
+            title: "A informação existia.\nMas estava fragmentada.",
+            items: [
+              { icon: "📋", label: "Projetos",      where: "Planilha / Ferramenta" },
+              { icon: "⚙️", label: "Engenharia",    where: "Docs / Jira / Git" },
+              { icon: "🏗️", label: "Arquitetura",   where: "Confluence / Drawio" },
+              { icon: "🔒", label: "Cyber",        where: "Sistema próprio" },
+              { icon: "🚨", label: "Incidentes",    where: "ITSM / PagerDuty" },
+              { icon: "⚠️", label: "Riscos",        where: "GRC / Planilha" },
+              { icon: "📊", label: "Métricas",      where: "Dashboard isolado" },
+              { icon: "🗺️", label: "Roadmaps",     where: "PPT / Planilha" },
+              { icon: "📝", label: "Backlogs",     where: "Jira / Linear" },
+              { icon: "👥", label: "Times",         where: "RH / AD" },
+              { icon: "📄", label: "Documentos",    where: "SharePoint / Notion" },
+              { icon: "🧰", label: "Ferramentas",   where: "Múltiplas fontes" },
+              { icon: "💻", label: "Sistemas",      where: "CMDB / Inventário" },
+              { icon: "📈", label: "Indicadores",   where: "BI / Planilha" }
+            ],
+            message: "Isso gerava <em>fricção</em>. E fricção custa tempo, atenção e decisão.",
+            notes: "Passo 0: título. Passo 1: os domínios aparecem um a um, cada um com sua 'casa'. Passo 2: todos piscam como dispersos — mostrar a fragmentação visual. Passo 3: mensagem de impacto. A analogia F1 vem depois. Não antecipe."
+          },
+          {
+            id: "f1-analogy",
+            type: "raceMap",
+            steps: 1,
+            ask: "Imagine uma equipe de Fórmula 1 assim.",
+            askReveal: "Telemetria em um lugar. Engenharia em outro. Estratégia em outro. Problemas do carro em outro.",
+            title: "Uma equipe assim\ndificilmente competiria em alto nível.",
+            legend: "O paralelo que orienta essa apresentação",
+            groups: [
+              {
+                n: "01",
+                label: "O objetivo",
+                pairs: [
+                  ["Campeonato", "Objetivo estratégico"],
+                  ["Temporada", "Período de evolução"]
+                ]
+              },
+              {
+                n: "02",
+                label: "O trabalho",
+                pairs: [
+                  ["Grand Prix", "Grande desafio / capacidade"],
+                  ["Sprint", "Ciclo de entrega"],
+                  ["Upgrade", "Evolução de capacidade"]
+                ]
+              },
+              {
+                n: "03",
+                label: "O centro de comando",
+                pairs: [
+                  ["Pit Wall", "Technology Hub"],
+                  ["Telemetry", "KPIs e sinais"],
+                  ["Race Strategy", "Planejamento"]
+                ]
+              },
+              {
+                n: "04",
+                label: "A equipe",
+                pairs: [
+                  ["Drivers", "Times / responsáveis"],
+                  ["Pit Crew", "Times especialistas"],
+                  ["Race Control", "Governança"]
+                ]
+              }
+            ],
+            notes: "F1 não é decoração — é modelo mental. Destaque: Pit Wall = Technology Hub. Essa é a equação central. Passo 0: pergunta. Passo 1: revelação da analogia e a tabela completa. A próxima tela conecta fragmentação → problema real."
+          },
+          {
+            id: "visibility-problem",
+            type: "visibilityProblem",
+            steps: 2,
+            title: "Não tínhamos um problema de informação.\nTínhamos um problema de visibilidade.",
+            quote: "Grandes decisões sendo tomadas com visão parcial do estado real da Tecnologia.",
+            flowBefore: [
+              "Buscar informação",
+              "Falar com pessoas",
+              "Consultar ferramentas",
+              "Cruzar dados",
+              "Interpretar",
+              "Responder"
+            ],
+            flowAfter: [
+              "Technology Hub",
+              "Visão consolidada",
+              "Identificar maturidade / risco",
+              "Aprofundamento",
+              "Decisão"
+            ],
+            notes: "Passo 0: título e citação. Passo 1: fluxo 'antes' — mostrar o custo cognitivo de responder 'está tudo bem?'. Passo 2: fluxo 'depois' com o Hub. Não entre em detalhes do produto ainda. A próxima tela apresenta o conceito de centro de comando."
+          },
+
+          // ─── ATO 02: CONSTRUINDO O PIT WALL ────────────────────────────
+          {
+            id: "command-center-concept",
+            type: "pitWall",
+            steps: 0,
+            eyebrow: "ATO 02 · Construindo o Pit Wall",
+            title: "Toda equipe de alta performance\nprecisa de um centro de comando.",
+            body: "Onde informação, engenharia, estratégia e decisão convergem em um único lugar.",
+            panels: [
+              { icon: "📡", label: "Telemetry",  f1: "Sensores do carro" },
+              { icon: "🧠", label: "Strategy",   f1: "Estratégia de corrida" },
+              { icon: "⚙️", label: "Engineering", f1: "Engenharia" },
+              { icon: "🚦", label: "Race Ctrl",  f1: "Governança" },
+              { icon: "🏆", label: "Performance", f1: "Posição no campeonato" }
+            ],
+            notes: "Pausa antes desse slide. O ritmo muda — saímos do problema e entramos na solução. Não liste features ainda. O conceito é o que importa aqui: um lugar onde tudo converge."
+          },
+          {
+            id: "hub-presentation",
+            type: "commandCenter",
+            steps: 3,
+            badge: "Technology Hub",
+            title: "Um time.\nUma visão.\nUma fonte de verdade.",
+            tagline: "O Technology Hub nasceu para reduzir a distância entre\ninformação → entendimento → decisão → ação.",
+            pillars: [
+              { label: "Engenharia",    on: true },
+              { label: "Projetos",      on: true },
+              { label: "Arquitetura",   on: true },
+              { label: "Cyber",         on: true },
+              { label: "Operações",     on: true },
+              { label: "Riscos",        on: true },
+              { label: "Indicadores",   on: true },
+              { label: "Responsabilidade", on: true }
+            ],
+            notes: "Passo 0: apenas o badge. Passo 1: o título aparece. Passo 2: o subtítulo. Passo 3: os pilares aparecem. Esta é a primeira vez que o produto é nomeado explicitamente. Não entre em funcionalidades ainda — deixe o conceito pousar."
+          },
+          {
+            id: "capability-evolution",
+            type: "capabilityEvolution",
+            steps: 8,
+            title: "8 meses construindo\no nosso Pit Wall.",
+            note: "Não funcionalidade por funcionalidade — capacidade por capacidade.",
+            capabilities: [
+              { num: "01", cap: "Visibilidade",     desc: "Centralizamos onde as coisas estão e de quem são." },
+              { num: "02", cap: "Responsabilidade", desc: "Conectamos responsabilidade a cada domínio." },
+              { num: "03", cap: "Maturidade",       desc: "Estamos evoluindo continuamente nossa maturidade de tecnologia." },
+              { num: "04", cap: "Risco",            desc: "Tornamos riscos visíveis antes de virarem problemas." },
+              { num: "05", cap: "Entrega",          desc: "Demos visibilidade ao andamento das iniciativas." },
+              { num: "06", cap: "Engenharia",       desc: "Integramos sinais de engenharia e qualidade técnica." },
+              { num: "07", cap: "Inteligência",     desc: "[EM CONSTRUÇÃO] Camada de análise e recomendação." },
+              { num: "08", cap: "Centro de Comando",desc: "[EM CONSTRUÇÃO] O Pit Wall completo da Tecnologia." }
+            ],
+            stats: [
+              { n: "~8",           l: "meses de evolução" },
+              { n: "[PLACEHOLDER]", l: "capacidades entregues" },
+              { n: "[PLACEHOLDER]", l: "times utilizando" }
+            ],
+            notes: "Cada passo revela uma capacidade. Não apresse. Deixe a audiência sentir a progressão. O passo 7-8 com [EM CONSTRUÇÃO] é intencional — mostra que o campeonato não acabou."
+          },
+
+          // ─── ATO 03: NOSSA TEMPORADA ────────────────────────────────────────
+          {
+            id: "season-timeline",
+            type: "seasonTimeline",
+            steps: 13,
+            title: "Nossa temporada.",
+            sub: "[PLACEHOLDER: data início] → [PLACEHOLDER: data atual] · 8 meses de evolução",
+            notes: "Reveal 0: mapa discreto. Reveal 1: season start. Reveals seguintes: carro avança GP a GP, rota acumulada e progresso. Depois, comparação visual do Hub (início vs hoje), CTA para abrir o produto real e fechamento com 'A temporada continua'."
+          },
+          {
+            id: "gp-visibility",
+            type: "grandPrix",
+            steps: 3,
+            gp: "gp-01",
+            notes: "GP01. Passo 0: nome e status. Passo 1: desafio + por que importava. Passo 2: obstáculos. Passo 3: evoluções e resultado. Não leia placeholder em voz alta — pule se não tiver dados reais."
+          },
+          {
+            id: "gp-ownership",
+            type: "grandPrix",
+            steps: 3,
+            gp: "gp-02",
+            notes: "GP02 — Responsabilidade."
+          },
+          {
+            id: "gp-maturity",
+            type: "grandPrix",
+            steps: 3,
+            gp: "gp-03",
+            notes: "GP03 — Maturidade. Evolução contínua da maturidade de tecnologia."
+          },
+          {
+            id: "gp-risk",
+            type: "grandPrix",
+            steps: 3,
+            gp: "gp-04",
+            notes: "GP04 — Risco."
+          },
+          {
+            id: "gp-delivery",
+            type: "grandPrix",
+            steps: 3,
+            gp: "gp-05",
+            notes: "GP05 — Entrega. Status: ativo. Mostrar onde estamos agora."
+          },
+          {
+            id: "championship-progress",
+            type: "championshipProgress",
+            steps: 1,
+            title: "Onde estamos no campeonato.",
+            sub: "GPs vencidos e os que ainda estão pela frente.",
+            message: "Não construímos apenas um portal.\nConstruímos o <em>Technology Pit Wall</em>.",
+            notes: "Passo 0: GPs. Passo 1: a mensagem central. Esta é a frase que deve ficar na cabeça da audiência. Pause aqui."
+          },
+
+          // ─── ATO 04: SEASON TELEMETRY ───────────────────────────────────────
+          {
+            id: "telemetry-transition",
+            type: "telemetryTransition",
+            steps: 1,
+            title: "O carro ficou realmente melhor?",
+            sub: "Entregar capacidades é apenas parte da corrida. Precisamos medir se elas mudaram nossos resultados.",
+            chain: "CAPABILITY → TELEMETRY → OUTCOME",
+            notes: "Ponto de virada da narrativa. Primeiro a pergunta. Depois a cadeia de valor. O objetivo é trocar de output para outcome."
+          },
+          {
+            id: "season-telemetry",
+            type: "seasonTelemetry",
+            steps: 2,
+            title: "Season Telemetry",
+            sub: "O que já conseguimos medir, o que virou baseline e o que ainda estamos construindo.",
+            notes: "Step 0: visão executiva por dimensões. Step 1: detalhes de métricas por dimensão. Step 2: causas de replanejamento."
+          },
+          {
+            id: "metric-maturity",
+            type: "metricMaturity",
+            steps: 1,
+            title: "Tornar o invisível mensurável também é uma entrega.",
+            notes: "Mostra maturidade da medição: measured, baseline e coming."
+          },
+          {
+            id: "capability-outcome-chain",
+            type: "capabilityOutcomeChain",
+            steps: 1,
+            title: "Capability → Telemetry → Outcome",
+            notes: "Conecta capacidade entregue com telemetria e impacto."
+          },
+          {
+            id: "business-outcomes",
+            type: "businessOutcomes",
+            steps: 1,
+            title: "Business Outcomes",
+            sub: "Separando evidência comprovada, observada e esperada.",
+            notes: "Não fazer claims sem evidência. Mostrar nível de evidência por outcome."
+          },
+          {
+            id: "gap-to-p1",
+            type: "gapToP1",
+            steps: 1,
+            title: "Gap to P1",
+            sub: "A telemetria mostra claramente onde ainda não estamos em P1.",
+            notes: "Esse slide é a ponte direta para Next Races."
+          },
+
+          // ─── ATO 05: PRÓXIMAS CORRIDAS ────────────────────────────────────────
+          {
+            id: "next-races",
+            type: "nextRace",
+            steps: 0,
+            title: "Mas o campeonato não acabou.",
+            sub: "Os próximos desafios são derivados dos gaps identificados na telemetria.",
+            notes: "Agora o backlog é consequência dos gaps, não uma lista isolada de funcionalidades."
+          },
+          {
+            id: "community",
+            type: "communitySignal",
+            steps: 0,
+            eyebrow: "Futuramente",
+            title: "Construído COM Tecnologia.",
+            body: "O próximo passo é transformar o Pit Wall em uma plataforma\ncontinuamente evoluída por dados, engenharia e comunidade.",
+            signals: [
+              "Sugerir melhoria",
+              "Registrar obstáculo",
+              "Votar em capacidades",
+              "Participar de beta",
+              "Acompanhar evolução",
+              "Comentar e contribuir"
+            ],
+            notes: "Visão de futuro. Não prometa o que ainda não existe. A mensagem é: a arquitetura foi construída para isso ser possível."
+          },
+          {
+            id: "closing",
+            type: "closingHero",
+            steps: 0,
+            pre: "Technology Hub · Evolução de Produto",
+            title: "Nós não apenas\nconstruímos um <em>portal</em>.\nNós construímos o\n<em>Pit Wall</em>\nda Tecnologia.",
+            body: "E agora estamos transformando esse Pit Wall em uma plataforma continuamente evoluída por dados, engenharia e comunidade.",
+            notes: "Slide final. Silêncio antes de ler. A frase está no slide — não repita palavra por palavra. Deixe pousar. Abra para perguntas."
+          }
+        ]
+      }
+    ];
+
+    // ========================================
+    // UTILITY FUNCTIONS
+    // ========================================
+    function esc(s) {
+      if (s == null) return "";
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+    function nl(s) {
+      return esc(s).replace(/\n/g, "<br>");
+    }
+
+    function migrateNarrativeVocabulary(data) {
+      if (!data) return data;
+
+      if (Array.isArray(data.grandsPrix)) {
+        data.grandsPrix.forEach((gp) => {
+          if (gp.id === "gp-03" || /^sa[uú]de$/i.test(gp.name || "")) {
+            gp.name = "Maturidade";
+            if (!gp.challenge || /sa[uú]de/i.test(gp.challenge)) {
+              gp.challenge = "[PLACEHOLDER: Como evoluímos a maturidade da tecnologia?]";
+            }
+          }
+        });
+      }
+
+      if (data.deck && Array.isArray(data.deck.slides)) {
+        data.deck.slides.forEach((slide) => {
+          if (slide.id === "gp-health") slide.id = "gp-maturity";
+          if (slide.type === "capabilityEvolution" && Array.isArray(slide.capabilities)) {
+            slide.capabilities.forEach((cap) => {
+              if (cap.num === "03" || /^sa[uú]de$/i.test(cap.cap || "")) {
+                cap.cap = "Maturidade";
+                cap.desc = "Estamos evoluindo continuamente nossa maturidade de tecnologia.";
+              }
+            });
+          }
+          if (slide.type === "visibilityProblem" && Array.isArray(slide.flowAfter)) {
+            slide.flowAfter = slide.flowAfter.map((step) =>
+              String(step).replace(/Identificar sa[uú]de \/ risco/i, "Identificar maturidade / risco")
+            );
+          }
+        });
+      }
+
+      if (data.telemetry && Array.isArray(data.telemetry.dimensions)) {
+        data.telemetry.dimensions.forEach((dim) => {
+          if (dim.id === "engineering-health") dim.id = "engineering-maturity";
+          if (/engineering health/i.test(dim.name || "")) dim.name = "Maturidade de Engenharia";
+          if (/sa[uú]de t[eé]cnica/i.test(dim.summary || "")) {
+            dim.summary = "Evolução da maturidade técnica e capacidade de engenharia";
+          }
+        });
+      }
+
+      if (Array.isArray(data.capabilityOutcomeChains)) {
+        data.capabilityOutcomeChains.forEach((chain) => {
+          if (/unified health view/i.test(chain.capability || "")) {
+            chain.capability = "Visão Unificada de Maturidade";
+          }
+          if (Array.isArray(chain.telemetry)) {
+            chain.telemetry = chain.telemetry.map((t) =>
+              t === "Risk Signals" ? "Maturity Signals" : t
+            );
+          }
+        });
+      }
+
+      return data;
+    }
+
+    function clone(v) {
+      return JSON.parse(JSON.stringify(v));
+    }
+
+    // ========================================
+    // STORE
+    // ========================================
+    const Store = {
+      load() {
+        try { return JSON.parse(localStorage.getItem(CONFIG.storageKey)) || {}; } catch { return {}; }
+      },
+      save(d) {
+        try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(d)); } catch {}
+      },
+      themeId(deck) {
+        const d = this.load();
+        return (d.themes && d.themes[deck.id]) || deck.theme || "pit-wall";
+      },
+      setTheme(deckId, themeId) {
+        const d = this.load();
+        d.themes = d.themes || {};
+        d.themes[deckId] = themeId;
+        this.save(d);
+      },
+      customTheme(deckId) {
+        const d = this.load();
+        return d.customThemes && d.customThemes[deckId];
+      }
+    };
+
+    const EditorStore = {
+      load() {
+        try { return JSON.parse(localStorage.getItem(CONFIG.editorStorageKey)) || null; } catch { return null; }
+      },
+      save(d) {
+        try { localStorage.setItem(CONFIG.editorStorageKey, JSON.stringify(d)); } catch {}
+      },
+      clear() {
+        try { localStorage.removeItem(CONFIG.editorStorageKey); } catch {}
+      }
+    };
+
+    // ========================================
+    // THEME ENGINE
+    // ========================================
+    const ThemeEngine = {
+      resolve(deck) {
+        const id = Store.themeId(deck);
+        if (id === "custom") return Store.customTheme(deck.id) || THEMES["pit-wall"];
+        return THEMES[id] || THEMES["pit-wall"];
+      },
+      apply(deck) {
+        const t = this.resolve(deck);
+        const r = document.documentElement.style;
+        r.setProperty("--primary", t.primary);
+        r.setProperty("--secondary", t.secondary);
+        r.setProperty("--accent", t.accent);
+        r.setProperty("--background", t.background);
+        r.setProperty("--surface", t.surface);
+        r.setProperty("--surface-alt", t.surfaceAlt);
+        r.setProperty("--text", t.text);
+        r.setProperty("--muted", t.muted);
+        r.setProperty("--success", t.success);
+        r.setProperty("--warning", t.warning);
+      },
+      resetApp() {
+        const r = document.documentElement.style;
+        ["--primary","--secondary","--accent","--background","--surface",
+         "--surface-alt","--text","--muted","--success","--warning"]
+          .forEach((v) => r.removeProperty(v));
+      }
+    };
+
+    // ========================================
+    // THUMBNAIL ART
+    // ========================================
+    function thumbArt(deck, theme) {
+      if (deck.thumbnail === "pitwall") {
+        return `<svg viewBox="0 0 320 180" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="${theme.secondary}"/>
+          <rect x="20" y="60" width="280" height="1" fill="${theme.primary}" opacity="0.3"/>
+          <rect x="20" y="120" width="280" height="1" fill="${theme.primary}" opacity="0.15"/>
+          ${[0,1,2,3,4].map((i) => `
+            <rect x="${28 + i*56}" y="70" width="48" height="44" rx="3" fill="${theme.surface}" opacity="0.6"/>
+            <rect x="${32 + i*56}" y="76" width="40" height="6" rx="2" fill="${theme.primary}" opacity="${0.3 + i*0.1}"/>
+            <rect x="${32 + i*56}" y="86" width="${24 + (i%3)*10}" height="3" rx="1" fill="${theme.text}" opacity="0.2"/>
+            <rect x="${32 + i*56}" y="92" width="${16 + (i%2)*14}" height="3" rx="1" fill="${theme.text}" opacity="0.1"/>
+          `).join("")}
+          <text x="20" y="148" fill="${theme.primary}" font-size="10" font-family="monospace" opacity="0.7">TECHNOLOGY HUB — PIT WALL</text>
+          <circle cx="290" cy="144" r="6" fill="${theme.success}" opacity="0.7"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 320 180" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="180" fill="${theme.secondary}"/>
+        <text x="160" y="96" fill="${theme.primary}" font-size="14" text-anchor="middle" font-family="monospace">${esc(deck.title)}</text>
+      </svg>`;
+    }
+
+    function seasonRoutePath(points, w, h) {
+      if (!points.length) return "";
+      const p = points.map((pt) => ({ x: pt.x * w, y: pt.y * h }));
+      if (p.length === 1) return `M ${p[0].x.toFixed(1)} ${p[0].y.toFixed(1)}`;
+      let d = `M ${p[0].x.toFixed(1)} ${p[0].y.toFixed(1)}`;
+      for (let i = 1; i < p.length; i += 1) {
+        const prev = p[i - 1];
+        const cur = p[i];
+        const cx = ((prev.x + cur.x) / 2).toFixed(1);
+        const cy = ((prev.y + cur.y) / 2).toFixed(1);
+        d += ` Q ${prev.x.toFixed(1)} ${prev.y.toFixed(1)} ${cx} ${cy}`;
+      }
+      const last = p[p.length - 1];
+      d += ` T ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+      return d;
+    }
+
+    function seasonCircuitSvg() {
+      return `<svg class="st-circuit" viewBox="0 0 80 36" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6 23 Q12 8 27 11 Q37 13 41 8 Q48 2 58 7 Q71 14 66 24 Q61 31 48 28 Q35 26 30 31 Q23 35 13 31 Q4 27 6 23"/>
+      </svg>`;
+    }
+
+    function gpTelemetryView(gp) {
+      if (!gp) return null;
+      const tel = gp.telemetry;
+      if (!tel || Array.isArray(tel)) return null;
+      const dims = (PRODUCT_EVOLUTION_DATA.telemetry || {}).dimensions || [];
+      const dim = dims.find((d) => d.id === tel.dimension);
+      const chains = PRODUCT_EVOLUTION_DATA.capabilityOutcomeChains || [];
+      const chain = tel.chainRef ? chains.find((c) => c.id === tel.chainRef) : null;
+      return {
+        dimension: dim ? dim.name : (tel.dimension || "[PLACEHOLDER]"),
+        dimensionStatus: dim ? dim.status : "coming",
+        metrics: Array.isArray(tel.metrics) ? tel.metrics : [],
+        capability: chain ? chain.capability : ((gp.upgrades && gp.upgrades[0]) || "[PLACEHOLDER]"),
+        telemetrySignals: chain ? chain.telemetry : [],
+        technologyOutcome: chain ? chain.technologyOutcome : (tel.technologyOutcome || "[PLACEHOLDER]"),
+        businessOutcome: chain ? chain.businessOutcome : (tel.businessOutcome || "[PLACEHOLDER]")
+      };
+    }
+
+    // ========================================
+    // COMPONENTS
+    // ========================================
+    const Components = {
+
+      raceStart(s) {
+        const chips = (s.chips || []).map((c, i) => `
+          <div class="rs-chip${c.highlight ? " is-highlight" : ""}" data-reveal="1" style="transition-delay:${i * 0.05}s">
+            ${esc(c.label)}
+          </div>`).join("");
+        return `
+          <div class="slide type-raceStart" tabindex="-1">
+            <div class="rs-inner">
+              <div class="rs-q">${nl(s.question || "")}</div>
+              <div class="rs-sub" data-reveal="2">${esc(s.sub || "")}</div>
+              <div class="rs-grid">${chips}</div>
+              <div class="rs-answer" data-reveal="3">${esc(s.answer || "")}</div>
+            </div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      fragmentation(s) {
+        const items = (s.items || []).map((item, i) => `
+          <div class="frag-item" data-reveal="1" style="transition-delay:${i * 0.04}s">
+            <div class="frag-icon">${item.icon || "▪"}</div>
+            <div class="frag-label">${esc(item.label)}</div>
+            <div class="frag-where">${esc(item.where)}</div>
+          </div>`).join("");
+        return `
+          <div class="slide type-fragmentation" tabindex="-1">
+            <div class="slide-kicker">ATO 01 · O Problema</div>
+            <div class="frag-title">${nl(s.title || "")}</div>
+            <div class="frag-grid">${items}</div>
+            <div class="frag-message" data-reveal="3">${s.message || ""}</div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      raceMap(s) {
+        const groups = (s.groups || []).map((g) => `
+          <div class="rmap-group">
+            <div class="rmap-gnum">${esc(g.n || "")}</div>
+            <div class="rmap-glabel">${esc(g.label)}</div>
+            ${(g.pairs || []).map((p) => `
+              <div class="rmap-pair">
+                <b>${esc(p[0])}</b>
+                <span>→</span>
+                <em>${esc(p[1])}</em>
+              </div>`).join("")}
+          </div>`).join("");
+        return `
+          <div class="slide type-raceMap" tabindex="-1">
+            <div class="slide-kicker">ATO 01 · Modelo Mental F1</div>
+            <div class="rmap-ask">${esc(s.ask || "")}</div>
+            <div class="rmap-reveal" data-reveal="1">${nl(s.askReveal || "")}</div>
+            <div class="rmap-title">${nl(s.title || "")}</div>
+            <div class="rmap-legend">${esc(s.legend || "")}</div>
+            <div class="rmap-groups">${groups}</div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      visibilityProblem(s) {
+        const before = (s.flowBefore || []).map((n, i) => `
+          ${i > 0 ? '<span class="vp-arrow">→</span>' : ""}
+          <div class="vp-node">${esc(n)}</div>`).join("");
+        const after = (s.flowAfter || []).map((n, i) => `
+          ${i > 0 ? '<span class="vp-arrow">→</span>' : ""}
+          <div class="vp-node ${i === 0 ? "is-hub" : "is-new"}">${esc(n)}</div>`).join("");
+        return `
+          <div class="slide type-visibilityProblem" tabindex="-1">
+            <div class="slide-kicker">ATO 01 · O Problema de Visibilidade</div>
+            <div class="vp-title">${nl(s.title || "")}</div>
+            <div class="vp-quote" data-reveal="1">"${esc(s.quote || "")}"</div>
+            <div class="vp-flow" data-reveal="1">${before}</div>
+            <div class="vp-new-label" data-reveal="2">Com o Technology Hub</div>
+            <div class="vp-new-flow" data-reveal="2">${after}</div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      pitWall(s) {
+        const panels = (s.panels || []).map((p) => `
+          <div class="pw-panel">
+            <div class="pw-panel-icon">${p.icon || ""}</div>
+            <div class="pw-panel-label">${esc(p.label)}</div>
+            <div class="pw-panel-f1">${esc(p.f1)}</div>
+          </div>`).join("");
+        return `
+          <div class="slide type-pitWall" tabindex="-1">
+            <div class="pw-eyebrow">${esc(s.eyebrow || "")}</div>
+            <div class="pw-title">${nl(s.title || "")}</div>
+            <div class="pw-body">${nl(s.body || "")}</div>
+            <div class="pw-panels">${panels}</div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      commandCenter(s) {
+        const pillars = (s.pillars || []).filter((p) => p.on).map((p) => `
+          <div class="cc-pillar is-on">${esc(p.label)}</div>`).join("");
+        return `
+          <div class="slide type-commandCenter" tabindex="-1">
+            <div class="cc-inner">
+              <div class="cc-badge" data-reveal="0">${esc(s.badge || "")}</div>
+              <div class="cc-title" data-reveal="1">${nl(s.title || "")}</div>
+              <div class="cc-tagline" data-reveal="2">${nl(s.tagline || "")}</div>
+              <div class="cc-pillars" data-reveal="3">${pillars}</div>
+            </div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      capabilityEvolution(s) {
+        const caps = (s.capabilities || []).map((c, i) => `
+          <div class="ce-step" data-reveal="${i + 1}">
+            <div class="ce-step-num">${esc(c.num || "")}</div>
+            <div class="ce-step-cap">${esc(c.cap)}</div>
+            <div class="ce-step-desc">${esc(c.desc)}</div>
+          </div>`).join("");
+        const stats = (s.stats || []).map((st) => `
+          <div class="ce-stat">
+            <div class="ce-stat-n">${esc(st.n)}</div>
+            <div class="ce-stat-l">${esc(st.l)}</div>
+          </div>`).join("");
+        return `
+          <div class="slide type-capabilityEvolution" tabindex="-1">
+            <div class="slide-kicker">ATO 02 · Construindo o Pit Wall</div>
+            <div class="ce-title">${nl(s.title || "")}</div>
+            <div class="ce-timeline">${caps}</div>
+            <div class="ce-status">${stats}</div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      seasonTimeline(s) {
+        const gps = SEASON_CONFIG.grandsPrix;
+        const total = gps.length;
+        const evo = SEASON_CONFIG.hubEvolution || {};
+        const versions = evo.versions || [];
+        const vStart = versions[0] || {};
+        const vNow = versions[1] || {};
+        const cta = evo.productLink || {};
+        const start = s.start || { x: 0.06, y: 0.62 };
+        const routePoints = [start, ...gps.map((g) => g.map || { x: 0.5, y: 0.5 })];
+        const pathD = seasonRoutePath(routePoints, 1600, 700);
+        const months = SEASON_CONFIG.months.map((m) => `<div>${esc(m.label)}</div>`).join("");
+        const markers = gps.map((g, idx) => `
+          <button class="st-marker" data-action="season-gp" data-id="${esc(g.id)}" data-index="${idx}"
+            style="left:${((g.map && g.map.x) || 0.5) * 100}%; top:${((g.map && g.map.y) || 0.5) * 100}%;">
+            ${seasonCircuitSvg()}
+            <div class="st-marker-gp">${esc(g.num || "GP")}</div>
+            <div class="st-marker-cap">${esc((g.name || "").toUpperCase())}</div>
+            <div class="st-marker-date">${esc(g.period || "[PLACEHOLDER]")}</div>
+            <div class="st-marker-status">PENDENTE</div>
+          </button>`).join("");
+        return `
+          <div class="slide type-seasonTimeline" tabindex="-1" data-season-map data-total="${total}">
+            <div class="st-header">
+              <div class="slide-kicker">ATO 03 · Nossa Temporada</div>
+              <div class="st-title">${nl(s.title || "")}</div>
+              <div class="st-sub">${esc(s.sub || "")}</div>
+            </div>
+            <div class="st-layout">
+              <div class="st-map-wrap">
+                <div class="st-grid"></div>
+                <svg class="st-map-svg" viewBox="0 0 1600 700" xmlns="http://www.w3.org/2000/svg">
+                  <g class="st-world">
+                    <path d="M140 220 L290 165 L420 190 L500 255 L468 315 L356 352 L238 336 L152 276 Z"/>
+                    <path d="M520 180 L650 150 L780 170 L840 220 L792 290 L660 305 L560 265 Z"/>
+                    <path d="M690 318 L770 352 L800 430 L772 502 L708 558 L648 522 L628 442 L640 368 Z"/>
+                    <path d="M900 174 L1098 146 L1280 178 L1398 238 L1370 306 L1212 350 L1028 320 L924 252 Z"/>
+                    <path d="M1232 406 L1332 442 L1404 500 L1358 560 L1244 570 L1162 534 L1140 470 Z"/>
+                  </g>
+                  <path class="st-route-base" d="${pathD}"></path>
+                  <path class="st-route-progress" data-season-progress-path d="${pathD}"></path>
+                </svg>
+                <div class="st-markers">${markers}</div>
+                <div class="st-start" data-season-start style="left:${start.x * 100}%; top:${start.y * 100}%;">SEASON START</div>
+                <div class="st-car" data-season-car>
+                  <svg viewBox="0 0 120 62" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="8" y="28" width="104" height="8" rx="3" fill="#d8d8d8"/>
+                    <rect x="46" y="18" width="28" height="26" rx="8" fill="#E10600"/>
+                    <rect x="26" y="20" width="18" height="20" rx="4" fill="#333"/>
+                    <rect x="76" y="20" width="18" height="20" rx="4" fill="#333"/>
+                    <circle cx="28" cy="16" r="8" fill="#121212"/>
+                    <circle cx="92" cy="16" r="8" fill="#121212"/>
+                    <circle cx="28" cy="46" r="8" fill="#121212"/>
+                    <circle cx="92" cy="46" r="8" fill="#121212"/>
+                    <rect x="52" y="22" width="16" height="18" rx="4" fill="#ff8a00"/>
+                  </svg>
+                </div>
+                <div class="st-future" data-season-future>
+                  <i>· GP09</i>
+                  <i>· GP10</i>
+                  <i>· GP11</i>
+                </div>
+                <div class="st-season-note" data-season-continues>A TEMPORADA CONTINUA.</div>
+                <section class="st-evo" data-season-evo>
+                  <div class="st-evo-head">
+                    <div>
+                      <div class="st-evo-kicker">Evolução do Technology Hub</div>
+                      <div class="st-evo-title">Do carro inicial ao carro de hoje</div>
+                    </div>
+                  </div>
+                  <div class="st-evo-grid">
+                    <article class="st-ver" data-evo-card="start">
+                      <button class="st-ver-shot" type="button" data-action="season-open-image" data-src="${esc(vStart.image || "")}" data-label="${esc(vStart.title || "Versão inicial")}">
+                        ${vStart.image ? `<img src="${esc(vStart.image)}" alt="${esc(vStart.title || "Versão inicial do Hub")}">` : `<div class="st-ver-ph">[SCREENSHOT START]</div>`}
+                      </button>
+                      <div class="st-ver-body">
+                        <div class="st-ver-sub">${esc(vStart.subtitle || "STARTING CAR")}</div>
+                        <div class="st-ver-name">${esc(vStart.title || "Onde começamos")}</div>
+                        <div class="st-ver-date">${esc(vStart.date || "[PLACEHOLDER]")}</div>
+                        <div class="st-ver-desc">${esc(vStart.description || "[PLACEHOLDER]")}</div>
+                        <div class="st-ver-caps">${(vStart.capabilities || []).map((c) => `<i>• ${esc(c)}</i>`).join("") || "<i>• [PLACEHOLDER]</i>"}</div>
+                      </div>
+                    </article>
+                    <article class="st-ver" data-evo-card="today">
+                      <button class="st-ver-shot" type="button" data-action="season-open-image" data-src="${esc(vNow.image || "")}" data-label="${esc(vNow.title || "Versão atual")}">
+                        ${vNow.image ? `<img src="${esc(vNow.image)}" alt="${esc(vNow.title || "Versão atual do Hub")}">` : `<div class="st-ver-ph">[SCREENSHOT TODAY]</div>`}
+                      </button>
+                      <div class="st-ver-body">
+                        <div class="st-ver-sub">${esc(vNow.subtitle || "TODAY'S CAR")}</div>
+                        <div class="st-ver-name">${esc(vNow.title || "Onde estamos hoje")}</div>
+                        <div class="st-ver-date">${esc(vNow.date || "[PLACEHOLDER]")}</div>
+                        <div class="st-ver-desc">${esc(vNow.description || "[PLACEHOLDER]")}</div>
+                        <div class="st-ver-caps">${(vNow.capabilities || []).map((c) => `<i>• ${esc(c)}</i>`).join("") || "<i>• [PLACEHOLDER]</i>"}</div>
+                      </div>
+                    </article>
+                  </div>
+                  <div class="st-evo-foot">
+                    ${cta.enabled && cta.url ? `<a class="st-cta" data-season-cta href="${esc(cta.url)}" ${cta.openInNewTab !== false ? 'target="_blank" rel="noopener noreferrer"' : ""}>${esc(cta.label || "ACESSAR O HUB")}</a>` : ""}
+                  </div>
+                </section>
+                <div class="st-timeline">
+                  <div class="st-tm-labels">${months}</div>
+                  <div class="st-tm-line"><div class="st-tm-fill" data-season-time-fill></div></div>
+                  <div class="st-tm-foot"><span>START</span><span>TODAY</span></div>
+                </div>
+              </div>
+              <aside class="st-side">
+                <div class="st-progress-box">
+                  <div class="st-side-label">2026 SEASON</div>
+                  <div class="st-progress-main"><b data-season-won>0</b> / <span data-season-total>${total}</span> RACES WON</div>
+                  <div class="st-progress-bar"><i data-season-bar></i></div>
+                  <div class="st-progress-pct"><span data-season-pct>0</span>%</div>
+                </div>
+                <div class="st-detail" data-season-detail>
+                  <div class="st-side-label">Corrida selecionada</div>
+                  <div class="st-detail-title" data-season-detail-title>Selecione um GP no mapa</div>
+                  <div class="st-detail-tabs">
+                    <button type="button" class="st-detail-tab is-on" data-action="season-tab" data-tab="journey">Jornada</button>
+                    <button type="button" class="st-detail-tab" data-action="season-tab" data-tab="telemetry">Telemetria<i data-season-tel-count></i></button>
+                  </div>
+                  <div class="st-detail-pane is-on" data-season-pane="journey">
+                    <div class="st-detail-row"><b>O desafio</b><span data-season-detail-challenge>[PLACEHOLDER]</span></div>
+                    <div class="st-detail-row"><b>O que entregamos</b><span data-season-detail-delivery>[PLACEHOLDER]</span></div>
+                    <div class="st-detail-row"><b>Obstáculos</b><span data-season-detail-obstacles>[PLACEHOLDER]</span></div>
+                    <div class="st-detail-row"><b>Resultado</b><span data-season-detail-result>[PLACEHOLDER]</span></div>
+                    <div class="st-detail-row"><b>Aprendizado</b><span data-season-detail-lesson>[PLACEHOLDER]</span></div>
+                  </div>
+                  <div class="st-detail-pane" data-season-pane="telemetry">
+                    <div class="st-detail-row"><b>Dimensão</b><span data-season-tel-dimension>[PLACEHOLDER]</span></div>
+                    <div class="st-detail-row"><b>Capacidade</b><span data-season-tel-capability>[PLACEHOLDER]</span></div>
+                    <div data-season-tel-metrics></div>
+                    <div class="st-tel-chain"><b>Technology Outcome</b><span data-season-tel-tech-outcome>[PLACEHOLDER]</span></div>
+                    <div class="st-tel-chain"><b>Business Outcome</b><span data-season-tel-biz-outcome>[PLACEHOLDER]</span></div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      telemetryTransition(s) {
+        return `
+          <div class="slide type-telemetryTransition" tabindex="-1">
+            <div class="slide-kicker">ATO 04 · Season Telemetry</div>
+            <div class="tt-title">${nl(s.title || "")}</div>
+            <div class="tt-sub">${nl(s.sub || "")}</div>
+            <div class="tt-chain" data-reveal="1">${esc(s.chain || "CAPABILITY → TELEMETRY → OUTCOME")}</div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      seasonTelemetry(s) {
+        const D = PRODUCT_EVOLUTION_DATA.telemetry || {};
+        const dims = D.dimensions || [];
+        const cards = dims.map((d) => `
+          <article class="tel-card">
+            <div class="tel-k">${esc(d.id || "")}</div>
+            <div class="tel-n">${esc(d.name || "")}</div>
+            <div class="tel-d">${esc(d.summary || "")}</div>
+            <div class="tel-status ${esc(d.status || "coming")}">${esc((d.status || "coming").toUpperCase())}</div>
+          </article>`).join("");
+        const metrics = dims.flatMap((d) => (d.metrics || []).slice(0, 2).map((m) => ({ ...m, dim: d.name }))).slice(0, 8);
+        const metricRows = metrics.map((m) => `
+          <div class="tel-row">
+            <b>${esc(m.label)} <i>· ${esc(m.dim)}</i></b>
+            <span>${esc(m.value || "[PLACEHOLDER]")}</span>
+            <span class="tel-status ${esc(m.status || "coming")}">${esc((m.status || "coming").toUpperCase())}</span>
+          </div>`).join("");
+        const causes = (D.replanningCauses || []).map((c) => `
+          <div class="tel-rep-row">
+            <span>${esc(c.cause)}</span>
+            <div class="tel-bar"><i></i></div>
+            <span>${esc(c.pct)}</span>
+          </div>`).join("");
+        return `
+          <div class="slide type-seasonTelemetry" tabindex="-1">
+            <div class="slide-kicker">ATO 04 · Season Telemetry</div>
+            <div class="tel-title">${nl(s.title || "")}</div>
+            <div class="tel-sub">${esc(s.sub || "")}</div>
+            <div class="tel-grid">${cards}</div>
+            <section class="tel-metrics" data-reveal="1">
+              <div class="tel-k">Metricas executivas</div>
+              ${metricRows || `<div class="tel-row"><b>[PLACEHOLDER]</b><span>[PLACEHOLDER]</span><span class="tel-status coming">COMING</span></div>`}
+            </section>
+            <section class="tel-replan" data-reveal="2">
+              <div class="tel-k">WHY ARE WE REPLANNING?</div>
+              ${causes || `<div class="tel-rep-row"><span>[PLACEHOLDER]</span><div class="tel-bar"><i></i></div><span>[PLACEHOLDER]</span></div>`}
+            </section>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      metricMaturity(s) {
+        const rows = PRODUCT_EVOLUTION_DATA.metricMaturity || [];
+        const cards = rows.map((m) => `
+          <article class="mm-card">
+            <div class="mm-title">${esc(m.metric || "")}</div>
+            <div class="tel-status ${esc(m.status || "coming")}">${esc((m.status || "coming").toUpperCase())}</div>
+            <div class="mm-step"><b>Before Hub</b>${esc(m.before || "[PLACEHOLDER]")}</div>
+            <div class="mm-step"><b>Today</b>${esc(m.today || "[PLACEHOLDER]")}</div>
+            <div class="mm-step"><b>Next</b>${esc(m.next || "[PLACEHOLDER]")}</div>
+          </article>`).join("");
+        return `
+          <div class="slide type-metricMaturity" tabindex="-1">
+            <div class="slide-kicker">ATO 04 · Metric Maturity</div>
+            <div class="tel-title">${nl(s.title || "")}</div>
+            <div class="mm-grid">${cards}</div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      capabilityOutcomeChain(s) {
+        const chains = PRODUCT_EVOLUTION_DATA.capabilityOutcomeChains || [];
+        const cards = chains.map((c) => `
+          <article class="co-card">
+            <div class="co-chain">
+              <div class="co-node"><b>Capability</b>${esc(c.capability || "[PLACEHOLDER]")}</div>
+              <div class="co-arrow">↓</div>
+              <div class="co-node"><b>Telemetry</b>${(c.telemetry || []).map((t) => esc(t)).join(" · ") || "[PLACEHOLDER]"}</div>
+              <div class="co-arrow">↓</div>
+              <div class="co-node"><b>Technology Outcome</b>${esc(c.technologyOutcome || "[PLACEHOLDER]")}</div>
+              <div class="co-arrow">↓</div>
+              <div class="co-node"><b>Business Outcome</b>${esc(c.businessOutcome || "[PLACEHOLDER]")}</div>
+            </div>
+          </article>`).join("");
+        return `
+          <div class="slide type-capabilityOutcomeChain" tabindex="-1">
+            <div class="slide-kicker">ATO 04 · Outcome Chain</div>
+            <div class="tel-title">${nl(s.title || "")}</div>
+            <div class="co-grid">${cards}</div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      businessOutcomes(s) {
+        const rows = PRODUCT_EVOLUTION_DATA.businessOutcomes || [];
+        const list = rows.map((r) => `
+          <article class="bo-item">
+            <div class="bo-main">
+              <b>${esc(r.outcome || "[PLACEHOLDER]")}</b>
+              <span>${esc(r.evidence || "[PLACEHOLDER]")}</span>
+            </div>
+            <span class="bo-ev ${esc((r.evidenceLevel || "expected").toLowerCase())}">${esc((r.evidenceLevel || "expected").toUpperCase())}</span>
+          </article>`).join("");
+        return `
+          <div class="slide type-businessOutcomes" tabindex="-1">
+            <div class="slide-kicker">ATO 04 · Business Outcomes</div>
+            <div class="tel-title">${nl(s.title || "")}</div>
+            <div class="tel-sub">${esc(s.sub || "")}</div>
+            <div class="bo-list">${list}</div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      gapToP1(s) {
+        const rows = PRODUCT_EVOLUTION_DATA.gapsToP1 || [];
+        const list = rows.map((g) => `
+          <article class="gp1-item">
+            <div class="gp1-main">
+              <b>${esc(g.dimension || "")}</b>
+              <span>Current: ${esc(g.current || "[PLACEHOLDER]")} · Target: ${esc(g.target || "[PLACEHOLDER]")} · Gap: ${esc(g.gap || "[PLACEHOLDER]")}</span>
+            </div>
+            <span class="gp1-state ${esc(g.status || "yellow")}">${esc((g.status || "yellow").toUpperCase())}</span>
+          </article>`).join("");
+        return `
+          <div class="slide type-gapToP1" tabindex="-1">
+            <div class="slide-kicker">ATO 04 · Gap to P1</div>
+            <div class="tel-title">${nl(s.title || "")}</div>
+            <div class="tel-sub">${esc(s.sub || "")}</div>
+            <div class="gp1-list">${list}</div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      grandPrix(s) {
+        const gp = SEASON_CONFIG.grandsPrix.find((g) => g.id === s.gp);
+        if (!gp) return `<div class="slide" tabindex="-1"><div class="slide-kicker">GP não encontrado: ${esc(s.gp)}</div></div>`;
+        const upgrades = (gp.upgrades || []).map((u) => `
+          <div class="gp-upgrade">
+            <div class="gp-upgrade-dot"></div>
+            ${esc(u)}
+          </div>`).join("");
+        const obstacles = (gp.obstacles || []).length === 0
+          ? `<div class="gp-obstacle"><div class="gp-obstacle-dot"></div>[PLACEHOLDER: obstáculos a registrar]</div>`
+          : (gp.obstacles || []).map((o) => `<div class="gp-obstacle"><div class="gp-obstacle-dot"></div>${esc(o)}</div>`).join("");
+        return `
+          <div class="slide type-grandPrix" tabindex="-1">
+            <div class="gp-header">
+              <div class="gp-num">${esc(gp.num || "")}</div>
+              <div class="gp-meta">
+                <div class="gp-kicker">Grande Prêmio</div>
+                <div class="gp-name">${esc(gp.name)}</div>
+                <div class="gp-status ${gp.status}">
+                  ${{ won: "✓ Conquistado", active: "● Em andamento", upcoming: "○ Próximo" }[gp.status] || gp.status}
+                </div>
+              </div>
+            </div>
+            <div class="gp-body">
+              <div class="gp-col">
+                <div class="gp-block" data-reveal="1">
+                  <div class="gp-block-label">Desafio</div>
+                  <div class="gp-block-content">${esc(gp.challenge)}</div>
+                </div>
+                <div class="gp-block" data-reveal="1">
+                  <div class="gp-block-label">Por que importava</div>
+                  <div class="gp-block-content">${esc(gp.whyItMattered)}</div>
+                </div>
+              </div>
+              <div class="gp-col">
+                <div class="gp-block" data-reveal="2">
+                  <div class="gp-block-label">Obstáculos</div>
+                  <div class="gp-block-content gp-upgrades">${obstacles}</div>
+                </div>
+              </div>
+              <div class="gp-col">
+                <div class="gp-block" data-reveal="3">
+                  <div class="gp-block-label">Upgrades entregues</div>
+                  <div class="gp-block-content gp-upgrades">
+                    ${upgrades || '<div class="gp-upgrade"><div class="gp-upgrade-dot"></div>[PLACEHOLDER: capabilities entregues]</div>'}
+                  </div>
+                </div>
+                <div class="gp-block" data-reveal="3">
+                  <div class="gp-block-label">Resultado</div>
+                  <div class="gp-block-content">${esc(gp.result)}</div>
+                </div>
+              </div>
+            </div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      championshipProgress(s) {
+        const gps = SEASON_CONFIG.grandsPrix.map((gp) => `
+          <div class="chp-gp ${gp.status}">
+            <div class="chp-gp-num">${esc(gp.num)}</div>
+            <div class="chp-gp-name">${esc(gp.name)}</div>
+          </div>`).join("");
+        return `
+          <div class="slide type-championshipProgress" tabindex="-1">
+            <div class="slide-kicker">ATO 03 · Progresso no Campeonato</div>
+            <div class="chp-title">${nl(s.title || "")}</div>
+            <div class="chp-sub">${esc(s.sub || "")}</div>
+            <div class="chp-gps">${gps}</div>
+            <div class="chp-message" data-reveal="1">${nl(s.message || "")}</div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      nextRace(s) {
+        const gaps = PRODUCT_EVOLUTION_DATA.gapsToP1 || [];
+        const gapMap = Object.fromEntries(gaps.map((g) => [g.id, g]));
+        const races = PRODUCT_EVOLUTION_DATA.productBacklog.map((b) => `
+          <div class="nr-race">
+            <div class="nr-race-badge ${b.status}">${esc(b.status.toUpperCase())}</div>
+            <div class="nr-race-name">${esc(b.gpName)}</div>
+            <div class="nr-race-problem">${esc(b.problem)}</div>
+            <div class="nr-race-impact">${esc(b.desiredCapability)}</div>
+            ${b.gapRef && gapMap[b.gapRef] ? `<div class="nr-race-impact">Derivado do gap: ${esc(gapMap[b.gapRef].dimension || b.gapRef)}</div>` : ""}
+          </div>`).join("");
+        return `
+          <div class="slide type-nextRace" tabindex="-1">
+            <div class="slide-kicker">ATO 04 · Próximas Corridas</div>
+            <div class="nr-title">${nl(s.title || "")}</div>
+            <div class="nr-sub">${esc(s.sub || "")}</div>
+            <div class="nr-races">${races}</div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      communitySignal(s) {
+        const signals = (s.signals || []).map((sig) => `
+          <div class="cs-signal">${esc(sig)}</div>`).join("");
+        return `
+          <div class="slide type-communitySignal" tabindex="-1">
+            <div class="cs-inner">
+              <div class="cs-eyebrow">${esc(s.eyebrow || "")}</div>
+              <div class="cs-title">${nl(s.title || "")}</div>
+              <div class="cs-body">${nl(s.body || "")}</div>
+              <div class="cs-signals">${signals}</div>
+            </div>
+            ${notesTpl(s)}
+          </div>`;
+      },
+
+      closingHero(s) {
+        return `
+          <div class="slide type-closingHero" tabindex="-1">
+            <div class="hero-inner">
+              <div class="hero-pre">${esc(s.pre || "")}</div>
+              <div class="hero-title">${nl((s.title || "").replace(/<em>/g, '<em>').replace(/<\/em>/g, '</em>'))}</div>
+              <div class="hero-body">${nl(s.body || "")}</div>
+            </div>
+            ${notesTpl(s)}
+          </div>`;
+      }
+    };
+
+    function notesTpl(s) {
+      if (!s.notes) return "";
+      return `<div class="notes-panel" id="notes-panel" style="display:none">
+        <div class="notes-label">Notas do apresentador</div>
+        <div class="notes-text">${esc(s.notes)}</div>
+      </div>`;
+    }
+
+    // ========================================
+    // NAVIGATION
+    // ========================================
+    const Nav = {
+      next() { App.forward(); },
+      prev() { App.back(); },
+      first() { App.go(0); },
+      last() {
+        const deck = App.deck();
+        if (deck) App.go(deck.slides.length - 1);
+      },
+      home() { App.openHub(); },
+      fullscreen() {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+        else document.exitFullscreen().catch(() => {});
+      },
+      toggleOverview() {
+        App.state.overview = !App.state.overview;
+        App.render();
+      }
+    };
+
+    // ========================================
+    // INTERACTION ENGINE
+    // ========================================
+    const Interactions = {
+      handle(action, el, event) {
+        switch (action) {
+          case "open":
+            App.openDeck(el.dataset.id, Number(el.dataset.slide || 0));
+            break;
+          case "resume":
+            App.openDeck(el.dataset.id, Number(el.dataset.slide || 0));
+            break;
+          case "home":
+            Nav.home();
+            break;
+          case "next":
+            Nav.next();
+            break;
+          case "next-slide":
+            App.go(App.state.slide + 1);
+            break;
+          case "prev":
+            Nav.prev();
+            break;
+          case "overview":
+            Nav.toggleOverview();
+            break;
+          case "fullscreen":
+            Nav.fullscreen();
+            break;
+          case "notes":
+            App.state.notes = !App.state.notes;
+            App.render();
+            break;
+          case "help":
+            App.state.help = !App.state.help;
+            App.render();
+            break;
+          case "edit":
+            App.state.editor = !App.state.editor;
+            App.render();
+            break;
+          case "editor-save-slide":
+            App.editorSaveSlide();
+            break;
+          case "editor-duplicate-slide":
+            App.editorDuplicateSlide();
+            break;
+          case "editor-add-slide":
+            App.editorAddSlide();
+            break;
+          case "editor-save-backlog":
+            App.editorSaveBacklog();
+            break;
+          case "editor-save-gps":
+            App.editorSaveGps();
+            break;
+          case "editor-export":
+            App.editorExport();
+            break;
+          case "editor-reset":
+            App.editorReset();
+            break;
+          case "season-gp":
+            App.seasonSelect(el.dataset.id);
+            break;
+          case "season-tab":
+            App.seasonSetTab(el.dataset.tab || "journey");
+            break;
+          case "season-open-image":
+            App.openLightbox(el.dataset.src || "", el.dataset.label || "");
+            break;
+          case "season-close-image":
+            App.closeLightbox();
+            break;
+          case "goto":
+            App.state.overview = false;
+            App.go(Number(el.dataset.index));
+            break;
+          case "theme-open":
+            event.stopPropagation();
+            App.state.themeFor = el.dataset.id;
+            App.render();
+            break;
+          case "theme-close":
+            App.state.themeFor = null;
+            App.render();
+            break;
+          case "theme-set":
+            Store.setTheme(el.dataset.deck, el.dataset.theme);
+            App.render();
+            break;
+          default:
+            break;
+        }
+      }
+    };
+
+    // ========================================
+    // PRESENTATION APPLICATION
+    // ========================================
+    const App = {
+      state: {
+        view: "hub",
+        id: null,
+        slide: 0,
+        step: 0,
+        overview: false,
+        notes: false,
+        help: false,
+        editor: false,
+        seasonSelectedGp: null,
+        seasonDetailTab: "journey",
+        lightbox: null,
+        themeFor: null,
+        chrome: true
+      },
+      idleTimer: null,
+      touch: { x: 0, y: 0, t: 0 },
+
+      init() {
+        this.loadEditorSnapshot();
+        this.bind();
+        this.routeFromHash();
+        if (this.state.view === "hub") this.render();
+        this.fit();
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          document.body.classList.add("reduce-motion");
+        }
+      },
+
+      deck() {
+        return PRESENTATIONS.find((p) => p.id === this.state.id);
+      },
+      currentSlide() {
+        const deck = this.deck();
+        return deck ? deck.slides[this.state.slide] : null;
+      },
+      maxStep() {
+        const s = this.currentSlide();
+        return (s && s.steps) || 0;
+      },
+
+      applyReveals() {
+        const root = document.querySelector(".slide");
+        if (!root) return;
+        const step = this.state.step;
+        root.querySelectorAll("[data-reveal]").forEach((el) => {
+          el.classList.toggle("is-on", Number(el.dataset.reveal) <= step);
+        });
+        this.syncSeasonMap();
+      },
+
+      seasonSelect(id) {
+        const same = this.state.seasonSelectedGp === id;
+        this.state.seasonSelectedGp = id || null;
+        if (!same) this.state.seasonDetailTab = "journey";
+        this.syncSeasonDetail();
+      },
+      seasonSetTab(tab) {
+        this.state.seasonDetailTab = tab === "telemetry" ? "telemetry" : "journey";
+        this.syncSeasonDetail();
+      },
+      openLightbox(src, label) {
+        if (!src) return;
+        this.state.lightbox = { src, label: label || "Imagem" };
+        this.render();
+      },
+      closeLightbox() {
+        if (!this.state.lightbox) return;
+        this.state.lightbox = null;
+        this.render();
+      },
+
+      syncSeasonDetail() {
+        const root = document.querySelector("[data-season-map]");
+        if (!root) return;
+        const sel = this.state.seasonSelectedGp || "";
+        const tab = this.state.seasonDetailTab || "journey";
+        const gp = SEASON_CONFIG.grandsPrix.find((g) => g.id === sel);
+        const set = (q, v) => { const n = root.querySelector(q); if (n) n.textContent = v || ""; };
+        const setHtml = (q, html) => { const n = root.querySelector(q); if (n) n.innerHTML = html || ""; };
+        root.querySelectorAll(".st-marker").forEach((el) => {
+          el.style.boxShadow = el.dataset.id === sel ? "0 0 0 1px rgba(255,128,0,0.7), 0 0 16px rgba(255,128,0,0.25)" : "";
+        });
+        root.querySelectorAll(".st-detail-tab").forEach((el) => {
+          el.classList.toggle("is-on", el.dataset.tab === tab);
+        });
+        root.querySelectorAll(".st-detail-pane").forEach((el) => {
+          el.classList.toggle("is-on", el.dataset.seasonPane === tab);
+        });
+        if (!gp) {
+          set("[data-season-detail-title]", "Selecione um GP no mapa");
+          set("[data-season-detail-challenge]", "[PLACEHOLDER]");
+          set("[data-season-detail-delivery]", "[PLACEHOLDER]");
+          set("[data-season-detail-obstacles]", "[PLACEHOLDER]");
+          set("[data-season-detail-result]", "[PLACEHOLDER]");
+          set("[data-season-detail-lesson]", "[PLACEHOLDER]");
+          set("[data-season-tel-dimension]", "[PLACEHOLDER]");
+          set("[data-season-tel-capability]", "[PLACEHOLDER]");
+          setHtml("[data-season-tel-metrics]", `<div class="st-tel-empty">Selecione um GP para ver telemetria.</div>`);
+          set("[data-season-tel-tech-outcome]", "[PLACEHOLDER]");
+          set("[data-season-tel-biz-outcome]", "[PLACEHOLDER]");
+          setHtml("[data-season-tel-count]", "");
+          return;
+        }
+        set("[data-season-detail-title]", `${gp.num || "GP"} — ${gp.name || ""}`);
+        set("[data-season-detail-challenge]", gp.challenge || "[PLACEHOLDER]");
+        set("[data-season-detail-delivery]", (gp.upgrades && gp.upgrades.join(" · ")) || "[PLACEHOLDER]");
+        set("[data-season-detail-obstacles]", (gp.obstacles && gp.obstacles.length ? gp.obstacles.join(" · ") : "[PLACEHOLDER]"));
+        set("[data-season-detail-result]", gp.result || "[PLACEHOLDER]");
+        set("[data-season-detail-lesson]", (gp.lessonsLearned && gp.lessonsLearned.length ? gp.lessonsLearned.join(" · ") : "[PLACEHOLDER]"));
+
+        const tel = gpTelemetryView(gp);
+        if (!tel || !tel.metrics.length) {
+          set("[data-season-tel-dimension]", tel ? tel.dimension : "[PLACEHOLDER]");
+          set("[data-season-tel-capability]", tel ? tel.capability : "[PLACEHOLDER]");
+          setHtml("[data-season-tel-metrics]", `<div class="st-tel-empty">Telemetria ainda não disponível para este GP. [MOCK]</div>`);
+          set("[data-season-tel-tech-outcome]", tel ? tel.technologyOutcome : "[PLACEHOLDER]");
+          set("[data-season-tel-biz-outcome]", tel ? tel.businessOutcome : "[PLACEHOLDER]");
+          setHtml("[data-season-tel-count]", "");
+        } else {
+          set("[data-season-tel-dimension]", `${tel.dimension} · ${(tel.dimensionStatus || "coming").toUpperCase()}`);
+          set("[data-season-tel-capability]", tel.capability);
+          const metricHtml = tel.metrics.map((m) => `
+            <div class="st-tel-metric">
+              <b>${esc(m.label || "[PLACEHOLDER]")}</b>
+              <span>${esc(m.value || "[PLACEHOLDER]")}</span>
+              <span class="tel-status ${esc(m.status || "coming")}">${esc((m.status || "coming").toUpperCase())}</span>
+            </div>`).join("");
+          const signals = tel.telemetrySignals.length
+            ? `<div class="st-tel-empty">Sinais: ${tel.telemetrySignals.map((s) => esc(s)).join(" · ")}</div>`
+            : "";
+          setHtml("[data-season-tel-metrics]", metricHtml + signals);
+          set("[data-season-tel-tech-outcome]", tel.technologyOutcome);
+          set("[data-season-tel-biz-outcome]", tel.businessOutcome);
+          setHtml("[data-season-tel-count]", tel.metrics.length ? ` · ${tel.metrics.length}` : "");
+        }
+      },
+
+      syncSeasonMap() {
+        const root = document.querySelector("[data-season-map]");
+        if (!root) return;
+        const total = Number(root.dataset.total || SEASON_CONFIG.grandsPrix.length || 1);
+        const step = this.state.step;
+        const wonCount = Math.max(0, Math.min(total, step - 1));
+        const prevWon = Number(root.dataset.won || 0);
+        const progressPath = root.querySelector("[data-season-progress-path]");
+        const car = root.querySelector("[data-season-car]");
+        if (!progressPath || !car) return;
+        const routeLen = progressPath.getTotalLength() || 1;
+        const startAt = routeLen * (prevWon / total);
+        const endAt = routeLen * (wonCount / total);
+        const reduced = document.body.classList.contains("reduce-motion");
+        const forceSnap = Math.abs(wonCount - prevWon) > 1 || reduced;
+        if (this._seasonRaf) cancelAnimationFrame(this._seasonRaf);
+
+        const paint = (lenNow) => {
+          progressPath.style.strokeDasharray = `${lenNow} ${routeLen}`;
+          progressPath.style.strokeDashoffset = "0";
+          const p = progressPath.getPointAtLength(Math.max(0, Math.min(routeLen, lenNow)));
+          const p2 = progressPath.getPointAtLength(Math.max(0, Math.min(routeLen, lenNow + 0.8)));
+          const ang = Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI;
+          car.style.left = `${(p.x / 1600) * 100}%`;
+          car.style.top = `${(p.y / 700) * 100}%`;
+          car.style.transform = `translate(-50%, -50%) rotate(${ang}deg)`;
+          car.classList.toggle("is-on", step >= 1);
+        };
+
+        if (forceSnap) {
+          paint(endAt);
+        } else {
+          const t0 = performance.now();
+          const dur = 1200;
+          const tick = (now) => {
+            const k = Math.min(1, (now - t0) / dur);
+            const ease = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+            paint(startAt + (endAt - startAt) * ease);
+            if (k < 1) this._seasonRaf = requestAnimationFrame(tick);
+          };
+          this._seasonRaf = requestAnimationFrame(tick);
+        }
+
+        root.dataset.won = String(wonCount);
+        const pct = Math.round((wonCount / total) * 100);
+        const set = (q, v) => { const n = root.querySelector(q); if (n) n.textContent = String(v); };
+        set("[data-season-won]", wonCount);
+        set("[data-season-pct]", pct);
+        const bar = root.querySelector("[data-season-bar]");
+        if (bar) bar.style.width = `${pct}%`;
+        const tf = root.querySelector("[data-season-time-fill]");
+        if (tf) tf.style.width = `${pct}%`;
+
+        root.querySelectorAll(".st-marker").forEach((el) => {
+          const i = Number(el.dataset.index || 0);
+          let state = "next";
+          let statusTxt = "NEXT";
+          if (i < wonCount) { state = "won"; statusTxt = "✓ WON"; }
+          else if (i === wonCount && step >= 2 && wonCount < total) { state = "current"; statusTxt = "CURRENT"; }
+          el.dataset.state = state;
+          const s = el.querySelector(".st-marker-status");
+          if (s) s.textContent = statusTxt;
+        });
+
+        const evoOn = step >= total + 2;
+        const showTodayCard = step >= total + 3;
+        const ctaOn = step >= total + 4;
+        const futureOn = step >= total + 5;
+        const future = root.querySelector("[data-season-future]");
+        const cont = root.querySelector("[data-season-continues]");
+        const evo = root.querySelector("[data-season-evo]");
+        const cta = root.querySelector("[data-season-cta]");
+        const startTag = root.querySelector("[data-season-start]");
+        if (startTag) startTag.classList.toggle("is-on", step >= 1);
+        if (evo) {
+          evo.classList.toggle("is-on", evoOn);
+          evo.classList.toggle("is-today", showTodayCard);
+          evo.classList.toggle("is-cta", ctaOn);
+        }
+        if (cta) cta.tabIndex = ctaOn ? 0 : -1;
+        if (future) future.classList.toggle("is-on", futureOn);
+        if (cont) cont.classList.toggle("is-on", futureOn);
+
+        if (!this.state.seasonSelectedGp && wonCount > 0) {
+          const gp = SEASON_CONFIG.grandsPrix[Math.min(wonCount - 1, total - 1)];
+          if (gp) this.state.seasonSelectedGp = gp.id;
+        }
+        this.syncSeasonDetail();
+      },
+
+      forward() {
+        if (this.state.overview) return;
+        if (this.state.step < this.maxStep()) {
+          this.state.step += 1;
+          this.applyReveals();
+          return;
+        }
+        this.go(this.state.slide + 1);
+      },
+      back() {
+        if (this.state.overview) return;
+        if (this.state.step > 0) {
+          this.state.step -= 1;
+          this.applyReveals();
+          return;
+        }
+        this.go(this.state.slide - 1, true);
+      },
+
+      bind() {
+        const app = document.getElementById("app");
+        app.addEventListener("click", (e) => {
+          const el = e.target.closest("[data-action]");
+          if (!el) return;
+          Interactions.handle(el.dataset.action, el, e);
+        });
+        window.addEventListener("keydown", (e) => this.onKey(e));
+        window.addEventListener("resize", () => this.fit());
+        window.addEventListener("hashchange", () => this.routeFromHash());
+        window.addEventListener("mousemove", () => this.pingChrome());
+        window.addEventListener("touchstart", (e) => {
+          const t = e.changedTouches[0];
+          this.touch = { x: t.clientX, y: t.clientY, t: Date.now() };
+        }, { passive: true });
+        window.addEventListener("touchend", (e) => {
+          if (this.state.view !== "deck" || this.state.overview) return;
+          const t = e.changedTouches[0];
+          const dx = t.clientX - this.touch.x;
+          const dy = t.clientY - this.touch.y;
+          if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) Nav.next(); else Nav.prev();
+          }
+        }, { passive: true });
+      },
+
+      onKey(e) {
+        if (e.target.matches("input, textarea")) return;
+        if (this.state.lightbox && e.key === "Escape") {
+          this.closeLightbox();
+          return;
+        }
+        if (this.state.themeFor && e.key === "Escape") {
+          this.state.themeFor = null;
+          this.render();
+          return;
+        }
+        if (this.state.help && e.key === "Escape") {
+          this.state.help = false;
+          this.render();
+          return;
+        }
+        if (e.key === "?" || (e.shiftKey && e.key === "/")) {
+          e.preventDefault();
+          this.state.help = !this.state.help;
+          this.render();
+          return;
+        }
+        if (this.state.view !== "deck") return;
+        const map = {
+          ArrowRight: () => Nav.next(),
+          PageDown:   () => Nav.next(),
+          " ":        () => Nav.next(),
+          ArrowLeft:  () => Nav.prev(),
+          PageUp:     () => Nav.prev(),
+          Home:       () => Nav.first(),
+          End:        () => Nav.last(),
+          Escape: () => {
+            if (this.state.overview || this.state.notes) {
+              this.state.overview = false;
+              this.state.notes = false;
+              this.render();
+            } else Nav.home();
+          },
+          f: () => Nav.fullscreen(),
+          F: () => Nav.fullscreen(),
+          o: () => Nav.toggleOverview(),
+          O: () => Nav.toggleOverview(),
+          h: () => Nav.home(),
+          H: () => Nav.home(),
+          n: () => { this.state.notes = !this.state.notes; this.render(); },
+          N: () => { this.state.notes = !this.state.notes; this.render(); },
+          e: () => { this.state.editor = !this.state.editor; this.render(); },
+          E: () => { this.state.editor = !this.state.editor; this.render(); }
+        };
+        if (map[e.key]) {
+          e.preventDefault();
+          map[e.key]();
+        }
+      },
+
+      pingChrome() {
+        if (this.state.view !== "deck") return;
+        this.state.chrome = true;
+        document.documentElement.style.setProperty("--chrome-hide", "0");
+        clearTimeout(this.idleTimer);
+        this.idleTimer = setTimeout(() => {
+          this.state.chrome = false;
+          document.documentElement.style.setProperty("--chrome-hide", "1");
+        }, CONFIG.idleMs);
+      },
+
+      fit() {
+        const compact = window.innerWidth < CONFIG.compactWidth || (window.innerWidth < 1100 && window.innerHeight < 680);
+        document.body.classList.toggle("is-compact", compact);
+        document.body.style.overflow = (this.state.view === "hub" || compact) ? "auto" : "hidden";
+        const wrap = document.querySelector(".stage-wrap");
+        if (!wrap || compact) return;
+        const s = Math.min(window.innerWidth / CONFIG.stageW, window.innerHeight / CONFIG.stageH);
+        wrap.style.transform = `scale(${s})`;
+      },
+
+      routeFromHash() {
+        const hash = location.hash.replace(/^#\/?/, "");
+        if (!hash) { this.state.view = "hub"; this.render(); return; }
+        const [id, n] = hash.split("/");
+        const deck = PRESENTATIONS.find((p) => p.id === id);
+        if (!deck) { this.state.view = "hub"; this.render(); return; }
+        this.state.view = "deck";
+        this.state.id = id;
+        this.state.slide = Math.max(0, Math.min(deck.slides.length - 1, (Number(n) || 1) - 1));
+        this.persist();
+        this.render();
+      },
+
+      syncHash() {
+        if (this.state.view === "hub") history.replaceState(null, "", "#/");
+        else history.replaceState(null, "", `#/${this.state.id}/${this.state.slide + 1}`);
+      },
+
+      persist() {
+        const data = Store.load();
+        Store.save({
+          ...data,
+          lastId: this.state.id,
+          lastSlide: this.state.slide,
+          slides: { ...(data.slides || {}), [this.state.id]: this.state.slide }
+        });
+      },
+
+      openHub() {
+        this.state.view = "hub";
+        this.state.overview = false;
+        this.state.notes = false;
+        this.state.id = null;
+        ThemeEngine.resetApp();
+        this.syncHash();
+        this.render();
+      },
+
+      openDeck(id, slide) {
+        const deck = PRESENTATIONS.find((p) => p.id === id);
+        if (!deck) return;
+        this.state.view = "deck";
+        this.state.id = id;
+        this.state.slide = Math.max(0, Math.min(deck.slides.length - 1, slide || 0));
+        this.state.step = 0;
+        this.state.seasonSelectedGp = null;
+        this.state.seasonDetailTab = "journey";
+        this.state.overview = false;
+        this.state.themeFor = null;
+        this.persist();
+        this.syncHash();
+        ThemeEngine.apply(deck);
+        this.render();
+        this.pingChrome();
+      },
+
+      go(n, backward) {
+        const deck = this.deck();
+        if (!deck) return;
+        const next = Math.max(0, Math.min(deck.slides.length - 1, n));
+        if (next === this.state.slide && !this.state.overview) return;
+        this.state.slide = next;
+        this.state.overview = false;
+        this.state.step = 0;
+        this.state.seasonSelectedGp = null;
+        this.state.seasonDetailTab = "journey";
+        this.persist();
+        this.syncHash();
+        this.render();
+        if (backward) {
+          this.state.step = this.maxStep();
+          this.applyReveals();
+        }
+      },
+
+      editorSnapshot() {
+        const deck = PRESENTATIONS.find((p) => p.id === "hub-evolution");
+        return {
+          deck: deck ? clone(deck) : null,
+          productBacklog: clone(PRODUCT_EVOLUTION_DATA.productBacklog || []),
+          telemetry: clone(PRODUCT_EVOLUTION_DATA.telemetry || {}),
+          metricMaturity: clone(PRODUCT_EVOLUTION_DATA.metricMaturity || []),
+          capabilityOutcomeChains: clone(PRODUCT_EVOLUTION_DATA.capabilityOutcomeChains || []),
+          businessOutcomes: clone(PRODUCT_EVOLUTION_DATA.businessOutcomes || []),
+          gapsToP1: clone(PRODUCT_EVOLUTION_DATA.gapsToP1 || []),
+          grandsPrix: clone(SEASON_CONFIG.grandsPrix || []),
+          months: clone(SEASON_CONFIG.months || [])
+        };
+      },
+      saveEditorSnapshot() {
+        EditorStore.save(this.editorSnapshot());
+      },
+      loadEditorSnapshot() {
+        const snap = EditorStore.load();
+        if (!snap) return;
+        migrateNarrativeVocabulary(snap);
+        const idx = PRESENTATIONS.findIndex((p) => p.id === "hub-evolution");
+        if (idx >= 0 && snap.deck) PRESENTATIONS[idx] = snap.deck;
+        if (Array.isArray(snap.productBacklog)) PRODUCT_EVOLUTION_DATA.productBacklog = snap.productBacklog;
+        if (snap.telemetry && typeof snap.telemetry === "object") PRODUCT_EVOLUTION_DATA.telemetry = snap.telemetry;
+        if (Array.isArray(snap.metricMaturity)) PRODUCT_EVOLUTION_DATA.metricMaturity = snap.metricMaturity;
+        if (Array.isArray(snap.capabilityOutcomeChains)) PRODUCT_EVOLUTION_DATA.capabilityOutcomeChains = snap.capabilityOutcomeChains;
+        if (Array.isArray(snap.businessOutcomes)) PRODUCT_EVOLUTION_DATA.businessOutcomes = snap.businessOutcomes;
+        if (Array.isArray(snap.gapsToP1)) PRODUCT_EVOLUTION_DATA.gapsToP1 = snap.gapsToP1;
+        if (Array.isArray(snap.grandsPrix)) SEASON_CONFIG.grandsPrix = snap.grandsPrix;
+        if (Array.isArray(snap.months)) SEASON_CONFIG.months = snap.months;
+        EditorStore.save(snap);
+      },
+      editorSaveSlide() {
+        const deck = this.deck();
+        if (!deck) return;
+        const ta = document.getElementById("editor-slide-json");
+        if (!ta) return;
+        try {
+          const parsed = JSON.parse(ta.value);
+          deck.slides[this.state.slide] = parsed;
+          this.state.step = 0;
+          this.saveEditorSnapshot();
+          this.render();
+        } catch (e) {
+          alert("JSON inválido no slide atual.");
+        }
+      },
+      editorDuplicateSlide() {
+        const deck = this.deck();
+        if (!deck) return;
+        const cur = deck.slides[this.state.slide];
+        deck.slides.splice(this.state.slide + 1, 0, clone(cur));
+        this.go(this.state.slide + 1);
+        this.saveEditorSnapshot();
+      },
+      editorAddSlide() {
+        const deck = this.deck();
+        if (!deck) return;
+        const base = {
+          id: "novo-slide-" + Date.now(),
+          type: "raceStart",
+          steps: 0,
+          question: "[EDITE AQUI]",
+          sub: "[PLACEHOLDER]",
+          notes: "[PLACEHOLDER]"
+        };
+        deck.slides.splice(this.state.slide + 1, 0, base);
+        this.go(this.state.slide + 1);
+        this.saveEditorSnapshot();
+      },
+      editorSaveBacklog() {
+        const ta = document.getElementById("editor-backlog-json");
+        if (!ta) return;
+        try {
+          const parsed = JSON.parse(ta.value);
+          if (!Array.isArray(parsed)) throw new Error("not array");
+          PRODUCT_EVOLUTION_DATA.productBacklog = parsed;
+          this.saveEditorSnapshot();
+          this.render();
+        } catch (e) {
+          alert("JSON inválido no backlog.");
+        }
+      },
+      editorSaveGps() {
+        const ta = document.getElementById("editor-gps-json");
+        if (!ta) return;
+        try {
+          const parsed = JSON.parse(ta.value);
+          if (!Array.isArray(parsed)) throw new Error("not array");
+          SEASON_CONFIG.grandsPrix = parsed;
+          this.saveEditorSnapshot();
+          this.render();
+        } catch (e) {
+          alert("JSON inválido nos GPs.");
+        }
+      },
+      editorExport() {
+        const ta = document.getElementById("editor-export-json");
+        if (!ta) return;
+        ta.value = JSON.stringify(this.editorSnapshot(), null, 2);
+        ta.select();
+        try { document.execCommand("copy"); } catch {}
+      },
+      editorReset() {
+        if (!confirm("Resetar conteúdo editável para a base inicial?")) return;
+        EditorStore.clear();
+        location.reload();
+      },
+      editorPanel() {
+        const deck = this.deck();
+        if (!deck) return "";
+        const cur = deck.slides[this.state.slide];
+        return `
+          <aside class="editor-panel">
+            <div class="editor-title">Modo Edição</div>
+
+            <section class="editor-group">
+              <h4>Slide atual (${String(this.state.slide + 1).padStart(2, "0")})</h4>
+              <div class="editor-hint">Edite textos, tipo e estrutura do slide atual em JSON.</div>
+              <textarea id="editor-slide-json" class="editor-area">${esc(JSON.stringify(cur, null, 2))}</textarea>
+              <div class="editor-actions">
+                <button class="editor-btn" data-action="editor-save-slide" type="button">Salvar slide</button>
+                <button class="editor-btn" data-action="editor-duplicate-slide" type="button">Duplicar slide</button>
+                <button class="editor-btn" data-action="editor-add-slide" type="button">Adicionar slide</button>
+              </div>
+            </section>
+
+            <section class="editor-group">
+              <h4>Cards de backlog (Next Races)</h4>
+              <div class="editor-hint">Adicione/remova cards editando o array abaixo.</div>
+              <textarea id="editor-backlog-json" class="editor-area">${esc(JSON.stringify(PRODUCT_EVOLUTION_DATA.productBacklog, null, 2))}</textarea>
+              <div class="editor-actions">
+                <button class="editor-btn" data-action="editor-save-backlog" type="button">Salvar backlog</button>
+              </div>
+            </section>
+
+            <section class="editor-group">
+              <h4>Grandes Prêmios (GPs)</h4>
+              <div class="editor-hint">Edite status, nome, desafios e resultados dos GPs.</div>
+              <textarea id="editor-gps-json" class="editor-area">${esc(JSON.stringify(SEASON_CONFIG.grandsPrix, null, 2))}</textarea>
+              <div class="editor-actions">
+                <button class="editor-btn" data-action="editor-save-gps" type="button">Salvar GPs</button>
+              </div>
+            </section>
+
+            <section class="editor-group">
+              <h4>Exportar / backup</h4>
+              <div class="editor-hint">Copie o snapshot para guardar ou versionar fora do navegador.</div>
+              <textarea id="editor-export-json" class="editor-area" placeholder="Clique em Exportar snapshot para preencher..."></textarea>
+              <div class="editor-actions">
+                <button class="editor-btn" data-action="editor-export" type="button">Exportar snapshot</button>
+                <button class="editor-btn" data-action="editor-reset" type="button">Resetar para base</button>
+              </div>
+            </section>
+          </aside>`;
+      },
+
+      render() {
+        if (this.state.view === "hub") this.renderHub();
+        else this.renderDeck();
+        this.fit();
+      },
+
+      renderHub() {
+        document.title = "Technology Hub — Evolução de Produto";
+        const saved = Store.load();
+        const last = PRESENTATIONS.find((p) => p.id === saved.lastId);
+        const resume = last ? `
+          <button class="resume" data-action="resume" data-id="${last.id}" data-slide="${saved.lastSlide || 0}" type="button">
+            <div>Continuar <b>${esc(last.title)}</b> · slide ${String((saved.lastSlide || 0) + 1).padStart(2, "0")} de ${String(last.slides.length).padStart(2, "0")}</div>
+            <div class="resume-action">Retomar →</div>
+          </button>` : "";
+
+        document.getElementById("app").innerHTML = `
+          <div class="hub">
+            <div class="hub-inner">
+              <header class="hub-top">
+                <div>
+                  <div class="hub-brand">Technology Hub · Evolução de Produto</div>
+                  <h1 class="hub-title">Apresentações</h1>
+                  <p class="hub-lede">Engine de Evolução de Produto — a primeira experiência de uma futura capacidade de Product Paddock.</p>
+                </div>
+                <div class="hub-meta">
+                  ${PRESENTATIONS.length} deck${PRESENTATIONS.length !== 1 ? "s" : ""} cadastrado${PRESENTATIONS.length !== 1 ? "s" : ""}<br>
+                  Dados separados da UI · Arquivo único
+                </div>
+              </header>
+              ${resume}
+              <div class="deck-grid">
+                ${PRESENTATIONS.map((d) => this.card(d, saved)).join("")}
+              </div>
+              <p class="hub-help">
+                No deck:
+                <span class="kbd">→</span> próximo
+                <span class="kbd">O</span> visão geral
+                <span class="kbd">F</span> tela cheia
+                <span class="kbd">H</span> hub
+                <span class="kbd">N</span> notas
+                <span class="kbd">?</span> atalhos
+              </p>
+            </div>
+          </div>
+          ${this.state.themeFor ? this.themeDrawer() : ""}
+          ${this.state.help ? this.helpOverlay() : ""}`;
+      },
+
+      card(d, saved) {
+        const theme = ThemeEngine.resolve(d);
+        const n = d.slides.length;
+        const last = saved.slides && saved.slides[d.id];
+        return `
+          <article class="deck-card">
+            <button data-action="open" data-id="${d.id}" data-slide="0" type="button" class="thumb" style="--thumb-bg:${theme.secondary}">
+              ${thumbArt(d, theme)}
+              <span class="thumb-count">${String(n).padStart(2, "0")} slides</span>
+            </button>
+            <div class="deck-body">
+              <button data-action="open" data-id="${d.id}" type="button" style="text-align:left;width:100%">
+                <div class="deck-cat">${esc(d.category)}</div>
+                <h2 class="deck-name">${esc(d.title)}</h2>
+                <p class="deck-sub">${esc(d.subtitle)}</p>
+              </button>
+              <div class="deck-foot">
+                <span>${d.date || ""}${last != null ? " · último " + String(last + 1).padStart(2, "0") : ""}</span>
+                <span><i class="status-dot"></i>${esc(d.status || "")}</span>
+                <button class="theme-btn" data-action="theme-open" data-id="${d.id}" type="button">${esc(theme.name)}</button>
+              </div>
+            </div>
+          </article>`;
+      },
+
+      themeDrawer() {
+        const deck = PRESENTATIONS.find((p) => p.id === this.state.themeFor);
+        if (!deck) return "";
+        const current = Store.themeId(deck);
+        return `
+          <div class="drawer-backdrop" data-action="theme-close"></div>
+          <aside class="drawer">
+            <div class="hub-brand">Configuração</div>
+            <h3>Tema</h3>
+            <p>${esc(deck.title)}. O tema é aplicado a este deck.</p>
+            <div class="theme-list">
+              ${Object.entries(THEMES).map(([id, t]) => `
+                <button class="theme-opt${id === current ? " is-on" : ""}" data-action="theme-set" data-deck="${deck.id}" data-theme="${id}" type="button">
+                  <div class="swatch">
+                    <span style="background:${t.secondary}"></span>
+                    <span style="background:${t.background}"></span>
+                    <span style="background:${t.primary}"></span>
+                  </div>
+                  <div><b>${esc(t.name)}</b><span>${esc(t.hint)}</span></div>
+                  <span>${id === current ? "Ativo" : ""}</span>
+                </button>`).join("")}
+            </div>
+          </aside>`;
+      },
+
+      helpOverlay() {
+        const rows = [
+          ["→ / PageDown / Space", "Próximo slide / step"],
+          ["← / PageUp",           "Slide anterior / step"],
+          ["Home",                  "Primeiro slide"],
+          ["End",                   "Último slide"],
+          ["O",                     "Visão geral"],
+          ["F",                     "Tela cheia"],
+          ["H",                     "Voltar ao hub"],
+          ["N",                     "Notas do apresentador"],
+          ["E",                     "Abrir/fechar editor"],
+          ["?",                     "Atalhos (fechar)"],
+          ["Esc",                   "Fechar / voltar ao hub"]
+        ];
+        return `
+          <div class="help-overlay" data-action="help">
+            <div class="help-box">
+              <h3>Atalhos de teclado</h3>
+              ${rows.map(([k, v]) => `
+                <div class="help-row">
+                  <span>${esc(k)}</span>
+                  <span>${esc(v)}</span>
+                </div>`).join("")}
+              <button class="help-close" data-action="help" type="button">Pressione ? ou Esc para fechar</button>
+            </div>
+          </div>`;
+      },
+      lightboxTpl() {
+        const lb = this.state.lightbox;
+        if (!lb) return "";
+        return `
+          <div class="lb" data-action="season-close-image">
+            <div class="lb-box" onclick="event.stopPropagation()">
+              <button class="lb-close" type="button" data-action="season-close-image" aria-label="Fechar">×</button>
+              <img src="${esc(lb.src)}" alt="${esc(lb.label || "Imagem")}">
+            </div>
+          </div>`;
+      },
+
+      renderDeck() {
+        const deck = this.deck();
+        if (!deck) { this.renderHub(); return; }
+        ThemeEngine.apply(deck);
+        document.title = deck.title + " — Technology Hub";
+
+        const slide = this.currentSlide();
+        const fn = slide && Components[slide.type];
+        const slideHtml = fn ? fn(slide) : `
+          <div class="slide" tabindex="-1">
+            <div class="slide-kicker">[Componente não implementado: ${esc(slide && slide.type)}]</div>
+          </div>`;
+
+        const n = deck.slides.length;
+        const i = this.state.slide;
+
+        let overviewHtml = "";
+        if (this.state.overview) {
+          overviewHtml = `
+            <div class="overview-grid">
+              ${deck.slides.map((s, idx) => `
+                <div class="ov-item${idx === i ? " is-on" : ""}" data-action="goto" data-index="${idx}" tabindex="0">
+                  <span class="ov-num">${String(idx + 1).padStart(2, "0")}</span>
+                  <span class="ov-label">${esc(s.id || s.type || String(idx + 1))}</span>
+                </div>`).join("")}
+            </div>`;
+        }
+
+        document.getElementById("app").innerHTML = `
+          <div class="stage-wrap">
+            <div class="stage">
+              ${slideHtml}
+              ${overviewHtml}
+              <div class="counter">${String(i + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}</div>
+              <div class="tools">
+                <button class="tool-btn" data-action="home" type="button" title="Hub (H)">${ICONS.home}</button>
+                <button class="tool-btn" data-action="overview" type="button" title="Visão geral (O)">${ICONS.grid}</button>
+                <button class="tool-btn" data-action="notes" type="button" title="Notas (N)">${ICONS.notes}</button>
+                <button class="tool-btn" data-action="edit" type="button" title="Editar (E)">${ICONS.edit}</button>
+                <button class="tool-btn" data-action="fullscreen" type="button" title="Tela cheia (F)">${ICONS.full}</button>
+                <button class="tool-btn" data-action="help" type="button" title="Atalhos (?)">${ICONS.help}</button>
+              </div>
+              <div class="nav-hit is-left" data-action="prev"></div>
+              <div class="nav-hit is-right" data-action="next"></div>
+            </div>
+            ${this.state.editor ? this.editorPanel() : ""}
+          </div>
+          ${this.state.help ? this.helpOverlay() : ""}
+          ${this.state.lightbox ? this.lightboxTpl() : ""}`;
+
+        // Notas
+        const notesPanel = document.getElementById("notes-panel");
+        if (notesPanel) notesPanel.style.display = this.state.notes ? "" : "none";
+
+        // Aplicar reveals ao estado atual
+        this.applyReveals();
+
+        // Focus no slide
+        const slideEl = document.querySelector(".slide");
+        if (slideEl) slideEl.focus({ preventScroll: true });
+      }
+    };
+
+    // ========================================
+    // BOOT
+    // ========================================
+    App.init();
+  </script>
+</body>
+</html>

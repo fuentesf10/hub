@@ -1,0 +1,34 @@
+{
+  "$schema": "../product-evolution/schema/config.schema.json",
+  "repositoryPath": "D:\\Projetos\\gocac",
+  "outputPath": "data/product-evolution/product-history.json",
+  "scanMode": "full",
+  "since": null,
+  "until": null,
+  "maxCommits": null,
+  "privacy": {
+    "maskEmails": true,
+    "excludeCommitBodies": false
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/.next/**",
+    "**/coverage/**",
+    "**/*.lock",
+    "**/package-lock.json",
+    "**/yarn.lock",
+    "**/pnpm-lock.yaml",
+    "**/*.min.js",
+    "**/*.min.css",
+    "**/*.map",
+    "**/*.generated.*",
+    "**/vendor/**"
+  ],
+  "clustering": {
+    "minCommitsForCluster": 2,
+    "timeWindowDays": 14,
+    "minCommitsForSuggestion": 3
+  }
+}
